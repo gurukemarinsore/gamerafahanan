@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tebak Bendera Rafa Hanan — Petualangan Dunia</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .flag-frame {
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    .flag-img {
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes bounceStar {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .animate-star {
+      animation: bounceStar 0.5s ease;
+    }
+
+    @keyframes wrongFlash {
+      0% { opacity: 0; }
+      25% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .wrong-vignette {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      box-shadow: inset 0 0 80px 18px rgba(244, 63, 94, 0.28);
+      opacity: 0;
+    }
+    .wrong-vignette.active {
+      animation: wrongFlash 0.55s ease-out forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.05); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+    .float-feedback {
+      pointer-events: none;
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      z-index: 50;
+      animation: floatUpFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-indigo-50/40 to-amber-50/50 text-slate-800 selection:bg-sky-200">
+  <div class="max-w-3xl mx-auto px-4 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+      <button id="btn-home-logo" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md shadow-sky-500/25 group-hover:scale-105 transition-transform">
+          🌍
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Tebak Bendera <span class="text-sky-600">Rafa Hanan</span>
+          </h1>
+          <p class="text-xs font-medium text-slate-500">Petualangan Negara &amp; Bendera Dunia</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-back-menu" type="button" class="hidden px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition">
+          ← Menu
+        </button>
+        <div id="music-control-wrap" class="relative">
+          <button id="btn-music" type="button" aria-label="Pilih Musik Latar" title="Pilih Musik Latar" aria-haspopup="true" aria-expanded="false" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-lg shadow-sm transition relative">
+            <span id="music-btn-icon">🎵</span>
+            <span id="music-active-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </button>
+          <div id="music-popup" role="menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-slate-300/60 border border-slate-200 p-2 z-50 animate-pop">
+            <div class="px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+              Musik Latar (BGM)
+            </div>
+            <div class="space-y-1">
+              <button type="button" data-track="adventure" class="music-opt-btn w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                <span class="flex items-center gap-2"><span>🎮</span><span>Petualangan Ceria</span></span>
+                <span class="music-check hidden text-sky-600 font-extrabold">✓</span>
+              </button>
+              <button type="button" data-track="marimba" class="music-opt-btn w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                <span class="flex items-center gap-2"><span>🎹</span><span>Marimba Santai</span></span>
+                <span class="music-check hidden text-sky-600 font-extrabold">✓</span>
+              </button>
+              <button type="button" data-track="quiz" class="music-opt-btn w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 text-sm font-bold text-slate-700 hover:bg-sky-50 transition">
+                <span class="flex items-center gap-2"><span>⚡</span><span>Kuis Energik</span></span>
+                <span class="music-check hidden text-sky-600 font-extrabold">✓</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button type="button" data-track="off" class="music-opt-btn w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2 text-sm font-bold text-slate-500 hover:bg-rose-50 hover:text-rose-700 transition">
+                <span class="flex items-center gap-2"><span>🔇</span><span>Matikan Musik</span></span>
+                <span class="music-check hidden text-rose-600 font-extrabold">✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-sound" type="button" aria-label="Efek Suara" title="Nyalakan/Matikan Efek Suara" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-lg shadow-sm transition">
+          🔊
+        </button>
+        <button id="btn-fullscreen" type="button" aria-label="Layar Penuh" title="Layar Penuh" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700 shadow-sm transition">
+          <svg id="icon-fs-enter" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" />
+          </svg>
+          <svg id="icon-fs-exit" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v4a1 1 0 0 1-1 1H4M15 4v4a1 1 0 0 0 1 1h4M9 20v-4a1 1 0 0 0-1-1H4M15 20v-4a1 1 0 0 1 1-1h4" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- SCREEN 1: MENU PENGATURAN -->
+      <section id="screen-menu" class="animate-pop space-y-5">
+        <!-- Best Score Banner -->
+        <div id="best-score-banner" class="hidden bg-gradient-to-r from-amber-100/90 to-yellow-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🏆</span>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">Skor Tertinggi</p>
+              <p id="best-score-text" class="text-sm font-bold text-amber-950">0 poin</p>
+            </div>
+          </div>
+          <span id="best-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-900"></span>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/60 border border-slate-100 p-5 sm:p-7 space-y-6">
+
+          <!-- 1. Mode Permainan -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs font-extrabold">1</span>
+              Pilih Mode Permainan
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mode-options">
+              <button type="button" data-mode="tebak_negara" class="mode-btn text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-sky-100 flex items-center justify-center text-2xl shrink-0">🏳️</div>
+                <div>
+                  <div class="font-extrabold text-slate-900 text-base">Tebak Negara</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Lihat bendera, pilih nama negaranya</div>
+                </div>
+              </button>
+              <button type="button" data-mode="tebak_bendera" class="mode-btn text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center text-2xl shrink-0">🗺️</div>
+                <div>
+                  <div class="font-extrabold text-slate-900 text-base">Tebak Bendera</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Lihat nama negara, pilih benderanya</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Wilayah / Benua -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs font-extrabold">2</span>
+              Pilih Wilayah Benua
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="continent-options">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- 3. Tingkat Kesulitan -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs font-extrabold">3</span>
+              Pilih Level Kesulitan
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="level-options">
+              <button type="button" data-level="1" class="level-btn text-left p-3.5 rounded-2xl border-2 transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-extrabold text-slate-900">Mudah</span>
+                  <span class="text-base">🌱</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Negara populer &amp; warna pengecoh kontras</p>
+              </button>
+              <button type="button" data-level="2" class="level-btn text-left p-3.5 rounded-2xl border-2 transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-extrabold text-slate-900">Sedang</span>
+                  <span class="text-base">⭐</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Negara menengah + mulai ada pengecoh mirip</p>
+              </button>
+              <button type="button" data-level="3" class="level-btn text-left p-3.5 rounded-2xl border-2 transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-extrabold text-slate-900">Sulit</span>
+                  <span class="text-base">🔥</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">Semua negara + banyak bendera kembar!</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <div class="pt-1">
+            <button id="btn-start" type="button" class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-extrabold text-lg shadow-lg shadow-sky-500/30 border-b-4 border-indigo-800 flex items-center justify-center gap-2">
+              <span>Mulai Bermain</span>
+              <span class="text-xl">🚀</span>
+            </button>
+            <p id="selection-summary" class="text-center text-xs text-slate-500 mt-2.5 font-medium"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: PERMAINAN -->
+      <section id="screen-game" class="hidden flex-1 flex flex-col space-y-4">
+        <!-- Status Bar -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="game-progress-text" class="font-extrabold text-slate-800">Soal 1 / 10</span>
+              <span id="game-tag-info" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="game-streak-badge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">
+                🔥 <span id="game-streak-val">0</span>
+              </span>
+              <div class="font-extrabold text-sky-700 bg-sky-50 border border-sky-100 px-3 py-1 rounded-full text-xs sm:text-sm">
+                Skor: <span id="game-score-val">0</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="game-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="question-card" class="bg-white rounded-3xl shadow-lg shadow-slate-200/60 border border-slate-100 p-5 sm:p-6 flex flex-col items-center">
+          <!-- Mode: Tebak Negara (Display Flag) -->
+          <div id="prompt-flag-box" class="hidden w-full flex flex-col items-center">
+            <p class="text-sm sm:text-base font-bold text-slate-500 mb-3 text-center">
+              Bendera negara manakah ini?
+            </p>
+            <div class="flag-frame w-full max-w-xs sm:max-w-sm rounded-2xl p-4 sm:p-5 flex items-center justify-center border border-slate-200/80 mb-3">
+              <img id="question-flag-img" src="" alt="Bendera Negara" class="flag-img w-48 sm:w-56 h-32 sm:h-36 object-contain rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <!-- Mode: Tebak Bendera (Display Country Name) -->
+          <div id="prompt-name-box" class="hidden w-full flex flex-col items-center py-2 sm:py-4">
+            <p class="text-sm font-bold text-slate-500 mb-1.5 text-center">
+              Manakah bendera dari negara:
+            </p>
+            <h2 id="question-country-name" class="text-2xl sm:text-4xl font-black text-slate-900 text-center tracking-tight">
+              Indonesia
+            </h2>
+          </div>
+
+          <!-- Hint Control & Box -->
+          <div class="mt-2 flex flex-col items-center w-full">
+            <button id="btn-hint" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+              <span>💡</span>
+              <span>Lihat Petunjuk</span>
+            </button>
+            <div id="hint-box" class="hidden mt-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold text-center animate-pop">
+            </div>
+          </div>
+        </div>
+
+        <!-- Options Grid -->
+        <div id="options-grid" class="grid gap-3">
+          <!-- Buttons injected by JS -->
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-panel" class="hidden rounded-2xl p-4 border-2 animate-pop flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="text-2xl shrink-0 mt-0.5">✅</div>
+            <div>
+              <p id="feedback-title" class="font-extrabold text-base"></p>
+              <p id="feedback-desc" class="text-xs sm:text-sm mt-0.5"></p>
+            </div>
+          </div>
+          <button id="btn-next" type="button" class="btn-3d shrink-0 px-5 py-3 rounded-xl font-extrabold text-sm text-white shadow-md transition">
+            Lanjut →
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: HASIL AKHIR -->
+      <section id="screen-result" class="hidden animate-pop space-y-5">
+        <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/60 border border-slate-100 p-6 sm:p-8 text-center">
+          <div id="result-stars" class="flex items-center justify-center gap-2 text-4xl sm:text-5xl mb-3">
+            ⭐⭐⭐
+          </div>
+          <h2 id="result-headline" class="text-2xl sm:text-3xl font-black text-slate-900">Hebat Sekali!</h2>
+          <p id="result-subtext" class="text-sm sm:text-base text-slate-600 mt-1"></p>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-3 mt-6 max-w-md mx-auto">
+            <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3">
+              <div class="text-xs font-bold text-sky-700 uppercase">Skor</div>
+              <div id="res-score" class="text-2xl font-black text-sky-900 mt-0.5">0</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3">
+              <div class="text-xs font-bold text-emerald-700 uppercase">Benar</div>
+              <div id="res-correct" class="text-2xl font-black text-emerald-900 mt-0.5">0/10</div>
+            </div>
+            <div class="bg-orange-50 border border-orange-100 rounded-2xl p-3">
+              <div class="text-xs font-bold text-orange-700 uppercase">Beruntun</div>
+              <div id="res-streak" class="text-2xl font-black text-orange-900 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div id="new-record-badge" class="hidden inline-flex items-center gap-1.5 mt-4 px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">
+            🎉 Rekor Skor Baru!
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+            <button id="btn-play-again" type="button" class="btn-3d px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-extrabold text-base shadow-md border-b-4 border-indigo-800">
+              🔄 Main Lagi
+            </button>
+            <button id="btn-change-settings" type="button" class="btn-3d px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-base border-b-4 border-slate-300">
+              ⚙️ Ubah Pengaturan
+            </button>
+          </div>
+        </div>
+
+        <!-- Rekap Bendera yang Salah (Side-by-side comparison) -->
+        <div id="mistakes-section" class="hidden bg-white rounded-3xl shadow-lg shadow-slate-200/60 border border-slate-100 p-5 sm:p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="text-2xl">🧐</span>
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base sm:text-lg">Yuk Bandingkan Bendera yang Tertukar</h3>
+              <p class="text-xs text-slate-500">Perhatikan perbedaan warna dan polanya supaya lain kali langsung ingat!</p>
+            </div>
+          </div>
+          <div id="mistakes-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Perfect Score Celebration -->
+        <div id="perfect-section" class="hidden bg-emerald-50 border border-emerald-200 rounded-3xl p-5 text-center">
+          <p class="text-emerald-900 font-extrabold text-base">🌟 Sempurna! Tidak ada satu pun bendera yang tertukar!</p>
+          <p class="text-emerald-700 text-xs sm:text-sm mt-1">Coba tantang dirimu di level atau benua lainnya.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Selamat bermain dan belajar, Rafa Hanan! 🌍✨
+    </footer>
+  </div>
+
+  <!-- Visual Feedback Overlays -->
+  <div id="wrong-vignette" class="wrong-vignette" aria-hidden="true"></div>
+  <div id="toast-notice" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800/95 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <script>
+    // =========================================================
+    // 1. DATASET NEGARA (KURASI BAHASA INDONESIA + GRUP MIRIP)
+    // =========================================================
+    // grup: pengelompokan visual bendera mirip untuk sistem pengecoh cerdas
+    const COUNTRIES = [
+      // --- ASIA (30 negara) ---
+      { code: 'id', name: 'Indonesia', capital: 'Jakarta', continent: 'asia', level: 1, grup: 'merah_putih' },
+      { code: 'my', name: 'Malaysia', capital: 'Kuala Lumpur', continent: 'asia', level: 1, grup: 'garis_bintang' },
+      { code: 'sg', name: 'Singapura', capital: 'Singapura', continent: 'asia', level: 1, grup: 'merah_putih' },
+      { code: 'th', name: 'Thailand', capital: 'Bangkok', continent: 'asia', level: 1, grup: 'garis_rwb' },
+      { code: 'jp', name: 'Jepang', capital: 'Tokyo', continent: 'asia', level: 1, grup: 'lingkaran' },
+      { code: 'kr', name: 'Korea Selatan', capital: 'Seoul', continent: 'asia', level: 1, grup: 'putih_simbol' },
+      { code: 'cn', name: 'Tiongkok', capital: 'Beijing', continent: 'asia', level: 1, grup: 'merah_bintang' },
+      { code: 'in', name: 'India', capital: 'New Delhi', continent: 'asia', level: 1, grup: 'triwarna_hijau_oranye' },
+      { code: 'sa', name: 'Arab Saudi', capital: 'Riyadh', continent: 'asia', level: 1, grup: 'hijau_arab' },
+      { code: 'tr', name: 'Turki', capital: 'Ankara', continent: 'asia', level: 1, grup: 'merah_bulan' },
+      { code: 'vn', name: 'Vietnam', capital: 'Hanoi', continent: 'asia', level: 2, grup: 'merah_bintang' },
+      { code: 'ph', name: 'Filipina', capital: 'Manila', continent: 'asia', level: 2, grup: 'segitiga_rwb' },
+      { code: 'bd', name: 'Bangladesh', capital: 'Dhaka', continent: 'asia', level: 2, grup: 'lingkaran' },
+      { code: 'pk', name: 'Pakistan', capital: 'Islamabad', continent: 'asia', level: 2, grup: 'hijau_arab' },
+      { code: 'ps', name: 'Palestina', capital: 'Yerusalem Timur', continent: 'asia', level: 2, grup: 'pan_arab' },
+      { code: 'ae', name: 'Uni Emirat Arab', capital: 'Abu Dhabi', continent: 'asia', level: 2, grup: 'pan_arab' },
+      { code: 'qa', name: 'Qatar', capital: 'Doha', continent: 'asia', level: 2, grup: 'gerigi_merah' },
+      { code: 'kh', name: 'Kamboja', capital: 'Phnom Penh', continent: 'asia', level: 2, grup: 'garis_rwb' },
+      { code: 'la', name: 'Laos', capital: 'Vientiane', continent: 'asia', level: 2, grup: 'garis_rwb' },
+      { code: 'bn', name: 'Brunei Darussalam', capital: 'Bandar Seri Begawan', continent: 'asia', level: 2, grup: 'kuning_diagonal' },
+      { code: 'jo', name: 'Yordania', capital: 'Amman', continent: 'asia', level: 3, grup: 'pan_arab' },
+      { code: 'kw', name: 'Kuwait', capital: 'Kota Kuwait', continent: 'asia', level: 3, grup: 'pan_arab' },
+      { code: 'bh', name: 'Bahrain', capital: 'Manama', continent: 'asia', level: 3, grup: 'gerigi_merah' },
+      { code: 'ir', name: 'Iran', capital: 'Teheran', continent: 'asia', level: 3, grup: 'triwarna_gwr' },
+      { code: 'ye', name: 'Yaman', capital: 'Sanaa', continent: 'asia', level: 3, grup: 'pan_arab_garis' },
+      { code: 'iq', name: 'Irak', capital: 'Bagdad', continent: 'asia', level: 3, grup: 'pan_arab_garis' },
+      { code: 'sy', name: 'Suriah', capital: 'Damaskus', continent: 'asia', level: 3, grup: 'pan_arab_garis' },
+      { code: 'mm', name: 'Myanmar', capital: 'Naypyidaw', continent: 'asia', level: 3, grup: 'pan_afrika_bintang' },
+      { code: 'tl', name: 'Timor Leste', capital: 'Dili', continent: 'asia', level: 3, grup: 'segitiga_merah' },
+      { code: 'np', name: 'Nepal', capital: 'Kathmandu', continent: 'asia', level: 3, grup: 'unik' },
+
+      // --- EROPA (31 negara) ---
+      { code: 'gb', name: 'Inggris (Britania Raya)', capital: 'London', continent: 'eropa', level: 1, grup: 'union_jack' },
+      { code: 'fr', name: 'Prancis', capital: 'Paris', continent: 'eropa', level: 1, grup: 'triwarna_rwb_vert' },
+      { code: 'de', name: 'Jerman', capital: 'Berlin', continent: 'eropa', level: 1, grup: 'triwarna_hitam' },
+      { code: 'it', name: 'Italia', capital: 'Roma', continent: 'eropa', level: 1, grup: 'triwarna_gwr_vert' },
+      { code: 'es', name: 'Spanyol', capital: 'Madrid', continent: 'eropa', level: 1, grup: 'merah_kuning' },
+      { code: 'nl', name: 'Belanda', capital: 'Amsterdam', continent: 'eropa', level: 1, grup: 'triwarna_rwb_horiz' },
+      { code: 'pt', name: 'Portugal', capital: 'Lisbon', continent: 'eropa', level: 1, grup: 'hijau_merah' },
+      { code: 'ch', name: 'Swiss', capital: 'Bern', continent: 'eropa', level: 1, grup: 'merah_putih' },
+      { code: 'ru', name: 'Rusia', capital: 'Moskow', continent: 'eropa', level: 1, grup: 'triwarna_rwb_horiz' },
+      { code: 'se', name: 'Swedia', capital: 'Stockholm', continent: 'eropa', level: 1, grup: 'nordik' },
+      { code: 'be', name: 'Belgia', capital: 'Brussel', continent: 'eropa', level: 2, grup: 'triwarna_hitam' },
+      { code: 'pl', name: 'Polandia', capital: 'Warsawa', continent: 'eropa', level: 2, grup: 'merah_putih' },
+      { code: 'at', name: 'Austria', capital: 'Wina', continent: 'eropa', level: 2, grup: 'merah_putih' },
+      { code: 'gr', name: 'Yunani', capital: 'Athena', continent: 'eropa', level: 2, grup: 'putih_biru' },
+      { code: 'dk', name: 'Denmark', capital: 'Kopenhagen', continent: 'eropa', level: 2, grup: 'nordik' },
+      { code: 'no', name: 'Norwegia', capital: 'Oslo', continent: 'eropa', level: 2, grup: 'nordik' },
+      { code: 'fi', name: 'Finlandia', capital: 'Helsinki', continent: 'eropa', level: 2, grup: 'nordik' },
+      { code: 'ie', name: 'Irlandia', capital: 'Dublin', continent: 'eropa', level: 2, grup: 'triwarna_gwo' },
+      { code: 'ua', name: 'Ukraina', capital: 'Kyiv', continent: 'eropa', level: 2, grup: 'biru_kuning' },
+      { code: 'hr', name: 'Kroasia', capital: 'Zagreb', continent: 'eropa', level: 2, grup: 'triwarna_rwb_horiz' },
+      { code: 'mc', name: 'Monako', capital: 'Monako', continent: 'eropa', level: 3, grup: 'merah_putih' },
+      { code: 'mt', name: 'Malta', capital: 'Valletta', continent: 'eropa', level: 3, grup: 'merah_putih' },
+      { code: 'lu', name: 'Luksemburg', capital: 'Luksemburg', continent: 'eropa', level: 3, grup: 'triwarna_rwb_horiz' },
+      { code: 'ro', name: 'Rumania', capital: 'Bukares', continent: 'eropa', level: 3, grup: 'triwarna_byr' },
+      { code: 'hu', name: 'Hungaria', capital: 'Budapest', continent: 'eropa', level: 3, grup: 'triwarna_gwr' },
+      { code: 'is', name: 'Islandia', capital: 'Reykjavik', continent: 'eropa', level: 3, grup: 'nordik' },
+      { code: 'cz', name: 'Ceko', capital: 'Praha', continent: 'eropa', level: 3, grup: 'segitiga_rwb' },
+      { code: 'sk', name: 'Slowakia', capital: 'Bratislava', continent: 'eropa', level: 3, grup: 'triwarna_rwb_horiz' },
+      { code: 'si', name: 'Slovenia', capital: 'Ljubljana', continent: 'eropa', level: 3, grup: 'triwarna_rwb_horiz' },
+      { code: 'rs', name: 'Serbia', capital: 'Beograd', continent: 'eropa', level: 3, grup: 'triwarna_rwb_horiz' },
+      { code: 'bg', name: 'Bulgaria', capital: 'Sofia', continent: 'eropa', level: 3, grup: 'triwarna_gwr' },
+
+      // --- AMERIKA (22 negara) ---
+      { code: 'us', name: 'Amerika Serikat', capital: 'Washington, D.C.', continent: 'amerika', level: 1, grup: 'garis_bintang' },
+      { code: 'ca', name: 'Kanada', capital: 'Ottawa', continent: 'amerika', level: 1, grup: 'merah_putih' },
+      { code: 'br', name: 'Brasil', capital: 'Brasilia', continent: 'amerika', level: 1, grup: 'hijau_kuning' },
+      { code: 'ar', name: 'Argentina', capital: 'Buenos Aires', continent: 'amerika', level: 1, grup: 'biru_putih_matahari' },
+      { code: 'mx', name: 'Meksiko', capital: 'Kota Meksiko', continent: 'amerika', level: 1, grup: 'triwarna_gwr_vert' },
+      { code: 'co', name: 'Kolombia', capital: 'Bogota', continent: 'amerika', level: 1, grup: 'triwarna_gran_colombia' },
+      { code: 'cl', name: 'Chili', capital: 'Santiago', continent: 'amerika', level: 1, grup: 'garis_bintang' },
+      { code: 'pe', name: 'Peru', capital: 'Lima', continent: 'amerika', level: 1, grup: 'merah_putih' },
+      { code: 'uy', name: 'Uruguay', capital: 'Montevideo', continent: 'amerika', level: 2, grup: 'biru_putih_matahari' },
+      { code: 'jm', name: 'Jamaika', capital: 'Kingston', continent: 'amerika', level: 2, grup: 'hijau_kuning' },
+      { code: 'cu', name: 'Kuba', capital: 'Havana', continent: 'amerika', level: 2, grup: 'segitiga_rwb' },
+      { code: 'ec', name: 'Ekuador', capital: 'Quito', continent: 'amerika', level: 2, grup: 'triwarna_gran_colombia' },
+      { code: 've', name: 'Venezuela', capital: 'Caracas', continent: 'amerika', level: 2, grup: 'triwarna_gran_colombia' },
+      { code: 'pa', name: 'Panama', capital: 'Kota Panama', continent: 'amerika', level: 2, grup: 'kuadran_rwb' },
+      { code: 'cr', name: 'Kosta Rika', capital: 'San Jose', continent: 'amerika', level: 2, grup: 'garis_rwb' },
+      { code: 'do', name: 'Republik Dominika', capital: 'Santo Domingo', continent: 'amerika', level: 3, grup: 'kuadran_rwb' },
+      { code: 'hn', name: 'Honduras', capital: 'Tegucigalpa', continent: 'amerika', level: 3, grup: 'biru_putih_amerika' },
+      { code: 'sv', name: 'El Salvador', capital: 'San Salvador', continent: 'amerika', level: 3, grup: 'biru_putih_amerika' },
+      { code: 'ni', name: 'Nikaragua', capital: 'Managua', continent: 'amerika', level: 3, grup: 'biru_putih_amerika' },
+      { code: 'gt', name: 'Guatemala', capital: 'Kota Guatemala', continent: 'amerika', level: 3, grup: 'biru_putih_amerika' },
+      { code: 'bo', name: 'Bolivia', capital: 'Sucre', continent: 'amerika', level: 3, grup: 'pan_afrika_bintang' },
+      { code: 'py', name: 'Paraguay', capital: 'Asuncion', continent: 'amerika', level: 3, grup: 'triwarna_rwb_horiz' },
+
+      // --- AFRIKA (24 negara) ---
+      { code: 'eg', name: 'Mesir', capital: 'Kairo', continent: 'afrika', level: 1, grup: 'pan_arab_garis' },
+      { code: 'za', name: 'Afrika Selatan', capital: 'Pretoria', continent: 'afrika', level: 1, grup: 'unik' },
+      { code: 'ma', name: 'Maroko', capital: 'Rabat', continent: 'afrika', level: 1, grup: 'merah_bintang' },
+      { code: 'ng', name: 'Nigeria', capital: 'Abuja', continent: 'afrika', level: 1, grup: 'hijau_putih' },
+      { code: 'ke', name: 'Kenya', capital: 'Nairobi', continent: 'afrika', level: 1, grup: 'afrika_timur' },
+      { code: 'gh', name: 'Ghana', capital: 'Accra', continent: 'afrika', level: 1, grup: 'pan_afrika_bintang' },
+      { code: 'dz', name: 'Aljazair', capital: 'Aljir', continent: 'afrika', level: 1, grup: 'hijau_arab' },
+      { code: 'tn', name: 'Tunisia', capital: 'Tunis', continent: 'afrika', level: 1, grup: 'merah_bulan' },
+      { code: 'sn', name: 'Senegal', capital: 'Dakar', continent: 'afrika', level: 2, grup: 'pan_afrika_vert' },
+      { code: 'cm', name: 'Kamerun', capital: 'Yaounde', continent: 'afrika', level: 2, grup: 'pan_afrika_vert' },
+      { code: 'ci', name: 'Pantai Gading', capital: 'Yamoussoukro', continent: 'afrika', level: 2, grup: 'triwarna_gwo' },
+      { code: 'et', name: 'Etiopia', capital: 'Addis Ababa', continent: 'afrika', level: 2, grup: 'pan_afrika_bintang' },
+      { code: 'tz', name: 'Tanzania', capital: 'Dodoma', continent: 'afrika', level: 2, grup: 'kuning_diagonal' },
+      { code: 'sd', name: 'Sudan', capital: 'Khartoum', continent: 'afrika', level: 2, grup: 'pan_arab' },
+      { code: 'ly', name: 'Libya', capital: 'Tripoli', continent: 'afrika', level: 2, grup: 'pan_arab_garis' },
+      { code: 'ug', name: 'Uganda', capital: 'Kampala', continent: 'afrika', level: 2, grup: 'afrika_timur' },
+      { code: 'td', name: 'Chad', capital: 'NDjamena', continent: 'afrika', level: 3, grup: 'triwarna_byr' },
+      { code: 'ml', name: 'Mali', capital: 'Bamako', continent: 'afrika', level: 3, grup: 'pan_afrika_vert' },
+      { code: 'gn', name: 'Guinea', capital: 'Conakry', continent: 'afrika', level: 3, grup: 'pan_afrika_vert' },
+      { code: 'lr', name: 'Liberia', capital: 'Monrovia', continent: 'afrika', level: 3, grup: 'garis_bintang' },
+      { code: 'ne', name: 'Niger', capital: 'Niamey', continent: 'afrika', level: 3, grup: 'triwarna_hijau_oranye' },
+      { code: 'so', name: 'Somalia', capital: 'Mogadishu', continent: 'afrika', level: 3, grup: 'biru_bintang' },
+      { code: 'mz', name: 'Mozambik', capital: 'Maputo', continent: 'afrika', level: 3, grup: 'afrika_timur' },
+      { code: 'rw', name: 'Rwanda', capital: 'Kigali', continent: 'afrika', level: 3, grup: 'biru_kuning' },
+
+      // --- OSEANIA (14 negara) ---
+      { code: 'au', name: 'Australia', capital: 'Canberra', continent: 'oseania', level: 1, grup: 'union_jack' },
+      { code: 'nz', name: 'Selandia Baru', capital: 'Wellington', continent: 'oseania', level: 1, grup: 'union_jack' },
+      { code: 'pg', name: 'Papua Nugini', capital: 'Port Moresby', continent: 'oseania', level: 1, grup: 'oseania_diagonal' },
+      { code: 'fj', name: 'Fiji', capital: 'Suva', continent: 'oseania', level: 1, grup: 'union_jack' },
+      { code: 'ws', name: 'Samoa', capital: 'Apia', continent: 'oseania', level: 2, grup: 'oseania_bintang' },
+      { code: 'to', name: 'Tonga', capital: 'Nukualofa', continent: 'oseania', level: 2, grup: 'merah_putih' },
+      { code: 'sb', name: 'Kepulauan Solomon', capital: 'Honiara', continent: 'oseania', level: 2, grup: 'oseania_diagonal' },
+      { code: 'vu', name: 'Vanuatu', capital: 'Port Vila', continent: 'oseania', level: 2, grup: 'afrika_timur' },
+      { code: 'tv', name: 'Tuvalu', capital: 'Funafuti', continent: 'oseania', level: 3, grup: 'union_jack' },
+      { code: 'pw', name: 'Palau', capital: 'Ngerulmud', continent: 'oseania', level: 3, grup: 'lingkaran' },
+      { code: 'fm', name: 'Mikronesia', capital: 'Palikir', continent: 'oseania', level: 3, grup: 'biru_bintang' },
+      { code: 'ki', name: 'Kiribati', capital: 'Tarawa', continent: 'oseania', level: 3, grup: 'oseania_bintang' },
+      { code: 'nr', name: 'Nauru', capital: 'Yaren', continent: 'oseania', level: 3, grup: 'biru_kuning' },
+      { code: 'mh', name: 'Kepulauan Marshall', capital: 'Majuro', continent: 'oseania', level: 3, grup: 'oseania_diagonal' }
+    ];
+
+    const CONTINENTS = [
+      { id: 'semua', label: 'Semua Benua', icon: '🌍' },
+      { id: 'asia', label: 'Asia', icon: '🌏' },
+      { id: 'eropa', label: 'Eropa', icon: '🏰' },
+      { id: 'afrika', label: 'Afrika', icon: '🦁' },
+      { id: 'amerika', label: 'Amerika', icon: '🗽' },
+      { id: 'oseania', label: 'Oseania', icon: '🦘' }
+    ];
+
+    const CONTINENT_LABELS = {
+      semua: 'Semua Benua',
+      asia: 'Asia',
+      eropa: 'Eropa',
+      afrika: 'Afrika',
+      amerika: 'Amerika',
+      oseania: 'Oseania'
+    };
+
+    const LEVEL_LABELS = {
+      1: 'Mudah',
+      2: 'Sedang',
+      3: 'Sulit'
+    };
+
+    const MODE_LABELS = {
+      tebak_negara: 'Tebak Negara',
+      tebak_bendera: 'Tebak Bendera'
+    };
+
+    const PRAISE_WORDS = ['Hebat!', 'Benar sekali!', 'Keren!', 'Mantap!', 'Pintar!', 'Tepat sekali!'];
+
+    // =========================================================
+    // 2. SOUND ENGINE (WEB AUDIO API — TANPA FILE EKSTERNAL)
+    // =========================================================
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, duration, type = 'sine', startTimeOffset = 0, volume = 0.14) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + startTimeOffset;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+      correct() {
+        this.playTone(523.25, 0.14, 'triangle', 0, 0.16);    // C5
+        this.playTone(659.25, 0.14, 'triangle', 0.09, 0.16); // E5
+        this.playTone(783.99, 0.24, 'triangle', 0.18, 0.18); // G5
+      },
+      wrong() {
+        this.playTone(260, 0.18, 'sine', 0, 0.14);
+        this.playTone(200, 0.28, 'sine', 0.14, 0.14);
+      },
+      click() {
+        this.playTone(600, 0.05, 'sine', 0, 0.07);
+      },
+      finish() {
+        this.playTone(523.25, 0.15, 'triangle', 0, 0.15);
+        this.playTone(659.25, 0.15, 'triangle', 0.12, 0.15);
+        this.playTone(783.99, 0.15, 'triangle', 0.24, 0.15);
+        this.playTone(1046.5, 0.35, 'triangle', 0.36, 0.18);
+      }
+    };
+
+    // =========================================================
+    // 3. STATE & STORAGE
+    // =========================================================
+    const QUESTIONS_PER_ROUND = 10;
+    const STORAGE_KEY = 'tebak_bendera_dunia_best_v1';
+
+    const state = {
+      screen: 'menu', // 'menu' | 'game' | 'result'
+      mode: 'tebak_negara',
+      continent: 'semua',
+      level: 1,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      maxStreak: 0,
+      answered: false,
+      hintUsed: false,
+      mistakes: [],
+      bestScores: {}
+    };
+
+    function loadBestScores() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state.bestScores = JSON.parse(raw) || {};
+      } catch (e) {
+        state.bestScores = {};
+      }
+    }
+
+    function saveBestScore(score) {
+      const key = `${state.mode}_${state.continent}_${state.level}`;
+      const prev = state.bestScores[key] || 0;
+      if (score > prev) {
+        state.bestScores[key] = score;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bestScores));
+        } catch (e) {}
+        return true;
+      }
+      return false;
+    }
+
+    function getBestScore() {
+      const key = `${state.mode}_${state.continent}_${state.level}`;
+      return state.bestScores[key] || 0;
+    }
+
+    // =========================================================
+    // 4. UTILITAS FLAG CDN & ALGORITMA PENGECOH CERDAS
+    // =========================================================
+    function getFlagSvgUrl(code) {
+      return `https://flagcdn.com/${code}.svg`;
+    }
+
+    function getFlagPngUrl(code) {
+      return `https://flagcdn.com/w320/${code}.png`;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestionList() {
+      const continentPool = state.continent === 'semua'
+        ? COUNTRIES
+        : COUNTRIES.filter(c => c.continent === state.continent);
+
+      let primaryPool = [];
+      let secondaryPool = [];
+
+      if (state.level === 1) {
+        primaryPool = continentPool.filter(c => c.level === 1);
+        secondaryPool = continentPool.filter(c => c.level === 2);
+      } else if (state.level === 2) {
+        primaryPool = continentPool.filter(c => c.level === 2);
+        secondaryPool = continentPool.filter(c => c.level === 1);
+      } else {
+        // Level Sulit: prioritaskan level 3 & negara yg punya pasangan grup mirip di pool
+        const groupCounts = {};
+        continentPool.forEach(c => {
+          groupCounts[c.grup] = (groupCounts[c.grup] || 0) + 1;
+        });
+        primaryPool = continentPool.filter(c => c.level === 3 || groupCounts[c.grup] >= 2);
+        secondaryPool = continentPool.filter(c => !primaryPool.includes(c));
+      }
+
+      const selected = [];
+      const addFrom = (pool) => {
+        for (const item of shuffle(pool)) {
+          if (selected.length >= QUESTIONS_PER_ROUND) break;
+          if (!selected.some(s => s.code === item.code)) selected.push(item);
+        }
+      };
+
+      addFrom(primaryPool);
+      addFrom(secondaryPool);
+      if (selected.length < QUESTIONS_PER_ROUND) {
+        addFrom(continentPool);
+      }
+
+      return selected.map(target => ({
+        target,
+        options: buildSmartDistractors(target, continentPool)
+      }));
+    }
+
+    function buildSmartDistractors(target, scopedPool) {
+      const distractors = [];
+      const usedCodes = new Set([target.code]);
+
+      const pickFrom = (candidates, maxCount) => {
+        const shuffled = shuffle(candidates);
+        for (const c of shuffled) {
+          if (distractors.length >= maxCount) break;
+          if (!usedCodes.has(c.code)) {
+            usedCodes.add(c.code);
+            distractors.push(c);
+          }
+        }
+      };
+
+      const sameGroupScoped = scopedPool.filter(c => c.code !== target.code && c.grup === target.grup);
+      const diffGroupScoped = scopedPool.filter(c => c.code !== target.code && c.grup !== target.grup);
+      const sameGroupGlobal = COUNTRIES.filter(c => c.code !== target.code && c.grup === target.grup);
+
+      if (state.level === 1) {
+        // MUDAH: Warna & pola kontras (berbeda grup mirip), prioritaskan negara level 1-2
+        pickFrom(diffGroupScoped.filter(c => c.level <= 2), 3);
+        pickFrom(diffGroupScoped, 3);
+        pickFrom(scopedPool, 3);
+      } else if (state.level === 2) {
+        // SEDANG: 1 pengecoh dari grup mirip (sebenua dulu, kalau tidak ada ambil dari global saat mode semua)
+        pickFrom(sameGroupScoped, 1);
+        if (distractors.length === 0 && state.continent === 'semua') {
+          pickFrom(sameGroupGlobal, 1);
+        }
+        // Sisanya 2 pengecoh dari benua yang sama (berbeda grup)
+        pickFrom(diffGroupScoped.filter(c => c.level <= 2), 3);
+        pickFrom(diffGroupScoped, 3);
+        pickFrom(scopedPool, 3);
+      } else {
+        // SULIT: Prioritaskan 2-3 pengecoh dari grup bendera mirip!
+        pickFrom(sameGroupScoped, 3);
+        if (distractors.length < 2 && state.continent === 'semua') {
+          pickFrom(sameGroupGlobal, 3);
+        }
+        // Lengkapi dari benua yang sama (prioritas level 2-3)
+        pickFrom(diffGroupScoped.filter(c => c.level >= 2), 3);
+        pickFrom(scopedPool, 3);
+      }
+
+      // Cadangan absolut agar selalu 4 opsi
+      if (distractors.length < 3) {
+        pickFrom(COUNTRIES, 3);
+      }
+
+      return shuffle([target, ...distractors]);
+    }
+
+    // =========================================================
+    // 5. DOM REFERENCES
+    // =========================================================
+    const el = {
+      screenMenu: document.getElementById('screen-menu'),
+      screenGame: document.getElementById('screen-game'),
+      screenResult: document.getElementById('screen-result'),
+      btnHomeLogo: document.getElementById('btn-home-logo'),
+      btnBackMenu: document.getElementById('btn-back-menu'),
+      musicControlWrap: document.getElementById('music-control-wrap'),
+      btnMusic: document.getElementById('btn-music'),
+      musicBtnIcon: document.getElementById('music-btn-icon'),
+      musicActiveDot: document.getElementById('music-active-dot'),
+      musicPopup: document.getElementById('music-popup'),
+      btnSound: document.getElementById('btn-sound'),
+      btnFullscreen: document.getElementById('btn-fullscreen'),
+      iconFsEnter: document.getElementById('icon-fs-enter'),
+      iconFsExit: document.getElementById('icon-fs-exit'),
+      wrongVignette: document.getElementById('wrong-vignette'),
+      toastNotice: document.getElementById('toast-notice'),
+      bestScoreBanner: document.getElementById('best-score-banner'),
+      bestScoreText: document.getElementById('best-score-text'),
+      bestScoreBadge: document.getElementById('best-score-badge'),
+      continentOptions: document.getElementById('continent-options'),
+      selectionSummary: document.getElementById('selection-summary'),
+      btnStart: document.getElementById('btn-start'),
+
+      gameProgressText: document.getElementById('game-progress-text'),
+      gameTagInfo: document.getElementById('game-tag-info'),
+      gameStreakBadge: document.getElementById('game-streak-badge'),
+      gameStreakVal: document.getElementById('game-streak-val'),
+      gameScoreVal: document.getElementById('game-score-val'),
+      gameProgressBar: document.getElementById('game-progress-bar'),
+      questionCard: document.getElementById('question-card'),
+      promptFlagBox: document.getElementById('prompt-flag-box'),
+      questionFlagImg: document.getElementById('question-flag-img'),
+      promptNameBox: document.getElementById('prompt-name-box'),
+      questionCountryName: document.getElementById('question-country-name'),
+      btnHint: document.getElementById('btn-hint'),
+      hintBox: document.getElementById('hint-box'),
+      optionsGrid: document.getElementById('options-grid'),
+      feedbackPanel: document.getElementById('feedback-panel'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackDesc: document.getElementById('feedback-desc'),
+      btnNext: document.getElementById('btn-next'),
+
+      resultStars: document.getElementById('result-stars'),
+      resultHeadline: document.getElementById('result-headline'),
+      resultSubtext: document.getElementById('result-subtext'),
+      resScore: document.getElementById('res-score'),
+      resCorrect: document.getElementById('res-correct'),
+      resStreak: document.getElementById('res-streak'),
+      newRecordBadge: document.getElementById('new-record-badge'),
+      btnPlayAgain: document.getElementById('btn-play-again'),
+      btnChangeSettings: document.getElementById('btn-change-settings'),
+      mistakesSection: document.getElementById('mistakes-section'),
+      mistakesList: document.getElementById('mistakes-list'),
+      perfectSection: document.getElementById('perfect-section')
+    };
+
+    // =========================================================
+    // 6. RENDER MENU
+    // =========================================================
+    function renderContinentButtons() {
+      el.continentOptions.innerHTML = '';
+      CONTINENTS.forEach(c => {
+        const count = c.id === 'semua'
+          ? COUNTRIES.length
+          : COUNTRIES.filter(item => item.continent === c.id).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.continent = c.id;
+        btn.className = 'continent-btn px-3 py-3 rounded-2xl border-2 transition-all flex items-center gap-2 text-left';
+        btn.innerHTML = `
+          <span class="text-xl shrink-0">${c.icon}</span>
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-slate-900 truncate">${c.label}</div>
+            <div class="text-[11px] text-slate-500 font-medium">${count} negara</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          Sound.click();
+          state.continent = c.id;
+          updateMenuSelectionUI();
+        });
+        el.continentOptions.appendChild(btn);
+      });
+    }
+
+    function updateMenuSelectionUI() {
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.classList.toggle('border-sky-500', active);
+        btn.classList.toggle('bg-sky-50/70', active);
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-sky-200', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('hover:border-slate-300', !active);
+      });
+
+      // Continent buttons
+      document.querySelectorAll('.continent-btn').forEach(btn => {
+        const active = btn.dataset.continent === state.continent;
+        btn.classList.toggle('border-indigo-500', active);
+        btn.classList.toggle('bg-indigo-50/70', active);
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-indigo-200', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('hover:border-slate-300', !active);
+      });
+
+      // Level buttons
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        const active = Number(btn.dataset.level) === state.level;
+        btn.classList.toggle('border-emerald-500', active && state.level === 1);
+        btn.classList.toggle('bg-emerald-50/70', active && state.level === 1);
+        btn.classList.toggle('border-amber-500', active && state.level === 2);
+        btn.classList.toggle('bg-amber-50/70', active && state.level === 2);
+        btn.classList.toggle('border-rose-500', active && state.level === 3);
+        btn.classList.toggle('bg-rose-50/70', active && state.level === 3);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('hover:border-slate-300', !active);
+      });
+
+      el.selectionSummary.textContent = `${MODE_LABELS[state.mode]} • ${CONTINENT_LABELS[state.continent]} • Level ${LEVEL_LABELS[state.level]} (${QUESTIONS_PER_ROUND} soal)`;
+
+      // Best score display
+      const best = getBestScore();
+      if (best > 0) {
+        el.bestScoreBanner.classList.remove('hidden');
+        el.bestScoreText.textContent = `${best} poin`;
+        el.bestScoreBadge.textContent = `${CONTINENT_LABELS[state.continent]} • ${LEVEL_LABELS[state.level]}`;
+      } else {
+        el.bestScoreBanner.classList.add('hidden');
+      }
+    }
+
+    function showScreen(name) {
+      state.screen = name;
+      el.screenMenu.classList.toggle('hidden', name !== 'menu');
+      el.screenGame.classList.toggle('hidden', name !== 'game');
+      el.screenResult.classList.toggle('hidden', name !== 'result');
+      el.btnBackMenu.classList.toggle('hidden', name === 'menu');
+      if (name === 'menu') {
+        updateMenuSelectionUI();
+      }
+    }
+
+    // =========================================================
+    // 7. GAMEPLAY FLOW
+    // =========================================================
+    function startGame() {
+      Sound.init();
+      Sound.click();
+      state.questions = buildQuestionList();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.mistakes = [];
+      showScreen('game');
+      renderQuestion();
+    }
+
+    function setFlagImage(imgEl, code, name) {
+      imgEl.alt = `Bendera ${name}`;
+      imgEl.onerror = function() {
+        if (!this.dataset.fallback) {
+          this.dataset.fallback = '1';
+          this.src = getFlagPngUrl(code);
+        }
+      };
+      delete imgEl.dataset.fallback;
+      imgEl.src = getFlagSvgUrl(code);
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      state.answered = false;
+      state.hintUsed = false;
+
+      // Status bar
+      el.gameProgressText.textContent = `Soal ${state.currentIndex + 1} / ${total}`;
+      el.gameTagInfo.textContent = `${CONTINENT_LABELS[state.continent]} • ${LEVEL_LABELS[state.level]}`;
+      el.gameScoreVal.textContent = state.score;
+      el.gameProgressBar.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      if (state.streak >= 2) {
+        el.gameStreakBadge.classList.remove('hidden');
+        el.gameStreakVal.textContent = `${state.streak}x`;
+      } else {
+        el.gameStreakBadge.classList.add('hidden');
+      }
+
+      // Reset hint & feedback
+      el.btnHint.classList.remove('hidden');
+      el.btnHint.disabled = false;
+      el.hintBox.classList.add('hidden');
+      el.feedbackPanel.classList.add('hidden');
+
+      // Re-trigger pop animation on question card
+      el.questionCard.classList.remove('animate-pop');
+      void el.questionCard.offsetWidth;
+      el.questionCard.classList.add('animate-pop');
+
+      const keys = ['A', 'B', 'C', 'D'];
+      el.optionsGrid.innerHTML = '';
+
+      if (state.mode === 'tebak_negara') {
+        el.promptFlagBox.classList.remove('hidden');
+        el.promptNameBox.classList.add('hidden');
+        setFlagImage(el.questionFlagImg, q.target.code, q.target.name);
+
+        el.optionsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.code = opt.code;
+          btn.className = 'option-btn btn-3d w-full p-4 rounded-2xl bg-white hover:bg-sky-50/70 border-2 border-slate-200 border-b-4 hover:border-sky-300 text-left flex items-center gap-3 shadow-sm';
+          btn.innerHTML = `
+            <span class="opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-sm flex items-center justify-center shrink-0">${keys[idx]}</span>
+            <span class="font-bold text-slate-800 text-base leading-snug">${opt.name}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(opt, btn));
+          el.optionsGrid.appendChild(btn);
+        });
+      } else {
+        // Mode: Tebak Bendera
+        el.promptFlagBox.classList.add('hidden');
+        el.promptNameBox.classList.remove('hidden');
+        el.questionCountryName.textContent = q.target.name;
+
+        el.optionsGrid.className = 'grid grid-cols-2 gap-3 sm:gap-4';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.code = opt.code;
+          btn.className = 'option-btn btn-3d relative p-3 sm:p-4 rounded-2xl bg-white hover:bg-sky-50/60 border-2 border-slate-200 border-b-4 hover:border-sky-300 flex flex-col items-center justify-center shadow-sm';
+
+          const badge = document.createElement('span');
+          badge.className = 'opt-badge absolute top-2.5 left-2.5 w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-extrabold text-xs flex items-center justify-center';
+          badge.textContent = keys[idx];
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'w-full flex items-center justify-center py-2';
+
+          const img = document.createElement('img');
+          img.className = 'flag-img w-32 sm:w-40 h-20 sm:h-28 object-contain rounded-md bg-white';
+          setFlagImage(img, opt.code, opt.name);
+
+          const label = document.createElement('span');
+          label.className = 'opt-reveal-name hidden mt-2 text-xs font-bold text-slate-700 text-center';
+          label.textContent = opt.name;
+
+          imgWrap.appendChild(img);
+          btn.appendChild(badge);
+          btn.appendChild(imgWrap);
+          btn.appendChild(label);
+
+          btn.addEventListener('click', () => handleAnswer(opt, btn));
+          el.optionsGrid.appendChild(btn);
+        });
+      }
+    }
+
+    function showHint() {
+      if (state.answered || state.hintUsed) return;
+      Sound.click();
+      state.hintUsed = true;
+      const target = state.questions[state.currentIndex].target;
+      el.btnHint.classList.add('hidden');
+      el.hintBox.textContent = `💡 Petunjuk: Benua ${CONTINENT_LABELS[target.continent]} • Ibu kota: ${target.capital}`;
+      el.hintBox.classList.remove('hidden');
+    }
+
+    function handleAnswer(chosen, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = chosen.code === q.target.code;
+
+      // Disable all option buttons and reveal states
+      const allBtns = el.optionsGrid.querySelectorAll('.option-btn');
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const code = btn.dataset.code;
+        const badge = btn.querySelector('.opt-badge');
+        const revealName = btn.querySelector('.opt-reveal-name');
+        if (revealName) revealName.classList.remove('hidden');
+
+        if (code === q.target.code) {
+          btn.classList.remove('border-slate-200', 'bg-white', 'hover:bg-sky-50/70', 'hover:bg-sky-50/60', 'hover:border-sky-300');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+          if (badge) {
+            badge.classList.remove('bg-slate-100', 'text-slate-600');
+            badge.classList.add('bg-emerald-500', 'text-white');
+            badge.textContent = '✓';
+          }
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white', 'hover:bg-sky-50/70', 'hover:bg-sky-50/60', 'hover:border-sky-300');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+          if (badge) {
+            badge.classList.remove('bg-slate-100', 'text-slate-600');
+            badge.classList.add('bg-rose-500', 'text-white');
+            badge.textContent = '✕';
+          }
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      el.btnHint.classList.add('hidden');
+
+      if (isCorrect) {
+        Sound.correct();
+        triggerCorrectEffect(clickedBtn);
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+        // Poin: 100 dasar + bonus streak (maks 50) - 20 jika pakai petunjuk
+        const basePoints = state.hintUsed ? 80 : 100;
+        const streakBonus = Math.min((state.streak - 1) * 10, 50);
+        const gained = basePoints + streakBonus;
+        state.score += gained;
+        el.gameScoreVal.textContent = state.score;
+
+        const praise = PRAISE_WORDS[Math.floor(Math.random() * PRAISE_WORDS.length)];
+        el.feedbackPanel.className = 'rounded-2xl p-4 border-2 border-emerald-200 bg-emerald-50 text-emerald-900 animate-pop flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        el.feedbackIcon.textContent = '🎉';
+        el.feedbackTitle.textContent = `${praise} (+${gained} poin)`;
+        el.feedbackDesc.textContent = `${q.target.name} berada di benua ${CONTINENT_LABELS[q.target.continent]} dengan ibu kota ${q.target.capital}.`;
+        el.btnNext.className = 'btn-3d shrink-0 px-5 py-3 rounded-xl font-extrabold text-sm text-white bg-emerald-600 hover:bg-emerald-700 border-b-4 border-emerald-800 shadow-md transition';
+      } else {
+        Sound.wrong();
+        triggerWrongEffect();
+        state.streak = 0;
+        state.mistakes.push({
+          target: q.target,
+          chosen
+        });
+
+        el.feedbackPanel.className = 'rounded-2xl p-4 border-2 border-rose-200 bg-rose-50 text-rose-900 animate-pop flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        el.feedbackIcon.textContent = '💡';
+        el.feedbackTitle.textContent = `Hampir tepat! Itu bendera ${q.target.name}.`;
+        el.feedbackDesc.textContent = `Kamu memilih ${chosen.name}. Ibu kota ${q.target.name} adalah ${q.target.capital} (${CONTINENT_LABELS[q.target.continent]}).`;
+        el.btnNext.className = 'btn-3d shrink-0 px-5 py-3 rounded-xl font-extrabold text-sm text-white bg-rose-600 hover:bg-rose-700 border-b-4 border-rose-800 shadow-md transition';
+      }
+
+      if (state.streak >= 2) {
+        el.gameStreakBadge.classList.remove('hidden');
+        el.gameStreakVal.textContent = `${state.streak}x`;
+      } else {
+        el.gameStreakBadge.classList.add('hidden');
+      }
+
+      const isLast = state.currentIndex === state.questions.length - 1;
+      el.btnNext.textContent = isLast ? 'Lihat Hasil 🏆' : 'Soal Berikutnya →';
+      el.feedbackPanel.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      Sound.click();
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // =========================================================
+    // 8. RESULT SCREEN
+    // =========================================================
+    function showResults() {
+      showScreen('result');
+      const total = state.questions.length;
+      const pct = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+      const isNewRecord = saveBestScore(state.score);
+
+      el.resScore.textContent = state.score;
+      el.resCorrect.textContent = `${state.correctCount}/${total}`;
+      el.resStreak.textContent = `${state.maxStreak}x`;
+      el.newRecordBadge.classList.toggle('hidden', !isNewRecord || state.score === 0);
+
+      let stars = '⭐';
+      let headline = 'Bagus! Yuk Latihan Lagi!';
+      let subtext = `Kamu berhasil menjawab ${state.correctCount} dari ${total} soal (${pct}%).`;
+
+      if (pct >= 90) {
+        stars = '⭐⭐⭐';
+        headline = 'Luar Biasa! Jagoan Bendera!';
+        Sound.finish();
+      } else if (pct >= 70) {
+        stars = '⭐⭐⭐';
+        headline = 'Hebat Sekali!';
+        Sound.finish();
+      } else if (pct >= 50) {
+        stars = '⭐⭐';
+        headline = 'Keren! Terus Semangat!';
+        Sound.correct();
+      }
+
+      el.resultStars.textContent = stars;
+      el.resultStars.classList.remove('animate-star');
+      void el.resultStars.offsetWidth;
+      el.resultStars.classList.add('animate-star');
+      el.resultHeadline.textContent = headline;
+      el.resultSubtext.textContent = subtext;
+
+      // Confetti burst for >= 70%
+      if (pct >= 70 && typeof window.confetti === 'function') {
+        try {
+          window.confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        } catch (e) {}
+      }
+
+      // Render Mistakes Comparison
+      if (state.mistakes.length > 0) {
+        el.mistakesSection.classList.remove('hidden');
+        el.perfectSection.classList.add('hidden');
+        el.mistakesList.innerHTML = '';
+
+        state.mistakes.forEach(m => {
+          const row = document.createElement('div');
+          row.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+          row.innerHTML = `
+            <div class="flex items-center gap-3 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
+              <img src="${getFlagSvgUrl(m.target.code)}" alt="Bendera ${m.target.name}" class="flag-img w-16 h-11 object-contain rounded bg-white shrink-0" />
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">✓ Jawaban Benar</span>
+                <div class="font-extrabold text-sm text-slate-900 truncate">${m.target.name}</div>
+                <div class="text-xs text-slate-500 truncate">${m.target.capital} • ${CONTINENT_LABELS[m.target.continent]}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 bg-rose-50/70 border border-rose-200 rounded-xl p-2.5">
+              <img src="${getFlagSvgUrl(m.chosen.code)}" alt="Bendera ${m.chosen.name}" class="flag-img w-16 h-11 object-contain rounded bg-white shrink-0" />
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">✕ Pilihanmu</span>
+                <div class="font-extrabold text-sm text-slate-900 truncate">${m.chosen.name}</div>
+                <div class="text-xs text-slate-500 truncate">${m.chosen.capital} • ${CONTINENT_LABELS[m.chosen.continent]}</div>
+              </div>
+            </div>
+          `;
+
+          // Attach PNG fallback to both images
+          const imgs = row.querySelectorAll('img');
+          const codes = [m.target.code, m.chosen.code];
+          imgs.forEach((img, i) => {
+            img.onerror = function() {
+              if (!this.dataset.fallback) {
+                this.dataset.fallback = '1';
+                this.src = getFlagPngUrl(codes[i]);
+              }
+            };
+          });
+
+          el.mistakesList.appendChild(row);
+        });
+      } else {
+        el.mistakesSection.classList.add('hidden');
+        el.perfectSection.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================
+    // 9. EVENT LISTENERS & INIT
+    // =========================================================
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.click();
+        state.mode = btn.dataset.mode;
+        updateMenuSelectionUI();
+      });
+    });
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.click();
+        state.level = Number(btn.dataset.level);
+        updateMenuSelectionUI();
+      });
+    });
+
+    el.btnStart.addEventListener('click', startGame);
+    el.btnHint.addEventListener('click', showHint);
+    el.btnNext.addEventListener('click', nextQuestion);
+    el.btnPlayAgain.addEventListener('click', startGame);
+    el.btnChangeSettings.addEventListener('click', () => {
+      Sound.click();
+      showScreen('menu');
+    });
+    el.btnBackMenu.addEventListener('click', () => {
+      Sound.click();
+      showScreen('menu');
+    });
+    el.btnHomeLogo.addEventListener('click', () => {
+      Sound.click();
+      showScreen('menu');
+    });
+
+    el.btnSound.addEventListener('click', () => {
+      Sound.enabled = !Sound.enabled;
+      el.btnSound.textContent = Sound.enabled ? '🔊' : '🔇';
+      if (Sound.enabled) Sound.click();
+    });
+
+    // Keyboard shortcuts (1-4 to answer, Enter/Space for next)
+    document.addEventListener('keydown', (e) => {
+      if (state.screen !== 'game') return;
+      if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = el.optionsGrid.querySelectorAll('.option-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (state.answered && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // Visual Effects Helpers
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toastNotice.textContent = msg;
+      el.toastNotice.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toastNotice.classList.add('hidden');
+      }, 2400);
+    }
+
+    function showFloatingBadge(text, colorClasses) {
+      const badge = document.createElement('div');
+      badge.className = `float-feedback px-4 py-2 rounded-full font-extrabold text-base sm:text-lg shadow-lg border-2 ${colorClasses}`;
+      badge.textContent = text;
+      document.body.appendChild(badge);
+      setTimeout(() => badge.remove(), 1000);
+    }
+
+    function triggerCorrectEffect(btnEl) {
+      showFloatingBadge('🎉 Benar!', 'bg-emerald-500 text-white border-emerald-200');
+      if (typeof window.confetti === 'function') {
+        try {
+          let originX = 0.5;
+          let originY = 0.55;
+          if (btnEl && typeof btnEl.getBoundingClientRect === 'function') {
+            const rect = btnEl.getBoundingClientRect();
+            originX = Math.min(Math.max((rect.left + rect.width / 2) / window.innerWidth, 0.15), 0.85);
+            originY = Math.min(Math.max((rect.top + rect.height / 2) / window.innerHeight, 0.2), 0.8);
+          }
+          window.confetti({
+            particleCount: 45,
+            spread: 65,
+            startVelocity: 28,
+            scalar: 0.9,
+            origin: { x: originX, y: originY }
+          });
+        } catch (e) {}
+      }
+    }
+
+    function triggerWrongEffect() {
+      // Kilatan lembut merah muda di tepi layar
+      el.wrongVignette.classList.remove('active');
+      void el.wrongVignette.offsetWidth;
+      el.wrongVignette.classList.add('active');
+
+      // Getar lembut pada kartu soal
+      el.questionCard.classList.remove('animate-shake');
+      void el.questionCard.offsetWidth;
+      el.questionCard.classList.add('animate-shake');
+
+      // Badge penyemangat singkat
+      const encouragements = ['😅 Ups, coba ingat lagi!', '💪 Hampir tepat!', '🧐 Yuk perhatikan benderanya!'];
+      const msg = encouragements[Math.floor(Math.random() * encouragements.length)];
+      showFloatingBadge(msg, 'bg-rose-500 text-white border-rose-200');
+    }
+
+    // Fullscreen Toggle
+    function updateFullscreenIcon() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      el.iconFsEnter.classList.toggle('hidden', isFs);
+      el.iconFsExit.classList.toggle('hidden', !isFs);
+      el.btnFullscreen.title = isFs ? 'Keluar Layar Penuh' : 'Layar Penuh';
+      el.btnFullscreen.setAttribute('aria-label', isFs ? 'Keluar Layar Penuh' : 'Layar Penuh');
+    }
+
+    el.btnFullscreen.addEventListener('click', () => {
+      Sound.click();
+      const docEl = document.documentElement;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+          if (req) {
+            const p = req.call(docEl);
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => showToast('Mode layar penuh tidak didukung di tampilan ini.'));
+            }
+          } else {
+            showToast('Mode layar penuh tidak didukung di browser ini.');
+          }
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) {
+            const p = exit.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        }
+      } catch (e) {
+        showToast('Mode layar penuh tidak didukung di tampilan ini.');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+    // =========================================================
+    // 10. MUSIC PLAYER (TONE.JS MIDI / CHIPTUNE ENGINE)
+    // =========================================================
+    const MUSIC_STORAGE_KEY = 'tebak_bendera_music_v1';
+
+    const MUSIC_TRACKS = {
+      adventure: {
+        name: 'Petualangan Ceria',
+        bpm: 118,
+        leadType: 'triangle',
+        leadVol: -16,
+        bassType: 'sine',
+        bassVol: -22,
+        melody: [
+          'C5', null, 'E5', 'G5', 'A5', null, 'G5', null,
+          'F5', 'E5', 'D5', 'E5', 'C5', null, null, null,
+          'D5', null, 'F5', 'A5', 'G5', null, 'E5', null,
+          'D5', 'E5', 'F5', 'D5', 'G5', null, null, null
+        ],
+        bass: [
+          'C3', null, 'G3', null, 'A2', null, 'E3', null,
+          'F2', null, 'G2', null, 'C3', null, 'G2', null,
+          'D3', null, 'A2', null, 'C3', null, 'G2', null,
+          'D3', null, 'F2', null, 'G2', null, 'G2', null
+        ]
+      },
+      marimba: {
+        name: 'Marimba Santai',
+        bpm: 98,
+        leadType: 'sine',
+        leadVol: -14,
+        bassType: 'sine',
+        bassVol: -24,
+        melody: [
+          'F4', 'A4', 'C5', null, 'D5', 'C5', 'A4', null,
+          'G4', 'A4', 'Bb4', null, 'A4', null, 'F4', null,
+          'C5', 'D5', 'F5', null, 'E5', 'D5', 'C5', null,
+          'A4', 'C5', 'G4', null, 'F4', null, null, null
+        ],
+        bass: [
+          'F2', null, null, null, 'D2', null, null, null,
+          'G2', null, null, null, 'C3', null, null, null,
+          'F2', null, null, null, 'Bb2', null, null, null,
+          'C3', null, 'C2', null, 'F2', null, null, null
+        ]
+      },
+      quiz: {
+        name: 'Kuis Energik',
+        bpm: 126,
+        leadType: 'square',
+        leadVol: -22,
+        bassType: 'triangle',
+        bassVol: -21,
+        melody: [
+          'G4', 'B4', 'D5', null, 'E5', 'D5', 'B4', 'G4',
+          'A4', 'C5', 'E5', null, 'D5', null, 'B4', null,
+          'G4', 'B4', 'D5', 'G5', 'F#5', null, 'E5', 'D5',
+          'C5', 'B4', 'A4', 'B4', 'G4', null, null, null
+        ],
+        bass: [
+          'G2', null, 'D3', null, 'G2', null, 'D3', null,
+          'A2', null, 'E3', null, 'D3', null, 'D2', null,
+          'G2', null, 'B2', null, 'C3', null, 'D3', null,
+          'A2', null, 'D2', null, 'G2', null, 'D2', null
+        ]
+      }
+    };
+
+    const MusicPlayer = {
+      currentTrack: 'adventure',
+      isPlaying: false,
+      leadSynth: null,
+      bassSynth: null,
+      melodySeq: null,
+      bassSeq: null,
+      unlocked: false,
+
+      loadPreference() {
+        try {
+          const saved = localStorage.getItem(MUSIC_STORAGE_KEY);
+          if (saved && (saved === 'off' || MUSIC_TRACKS[saved])) {
+            this.currentTrack = saved;
+          }
+        } catch (e) {}
+      },
+
+      savePreference(trackId) {
+        try {
+          localStorage.setItem(MUSIC_STORAGE_KEY, trackId);
+        } catch (e) {}
+      },
+
+      stopAll() {
+        try {
+          if (this.melodySeq) { this.melodySeq.stop(); this.melodySeq.dispose(); this.melodySeq = null; }
+          if (this.bassSeq) { this.bassSeq.stop(); this.bassSeq.dispose(); this.bassSeq = null; }
+          if (this.leadSynth) { this.leadSynth.dispose(); this.leadSynth = null; }
+          if (this.bassSynth) { this.bassSynth.dispose(); this.bassSynth = null; }
+          if (window.Tone && window.Tone.Transport) {
+            window.Tone.Transport.stop();
+            window.Tone.Transport.position = 0;
+          }
+        } catch (e) {}
+        this.isPlaying = false;
+      },
+
+      async playTrack(trackId) {
+        this.currentTrack = trackId;
+        this.savePreference(trackId);
+        this.updateUI();
+
+        if (trackId === 'off') {
+          this.stopAll();
+          return;
+        }
+
+        if (!window.Tone) {
+          showToast('Musik latar sedang tidak tersedia.');
+          return;
+        }
+
+        const track = MUSIC_TRACKS[trackId];
+        if (!track) return;
+
+        try {
+          await window.Tone.start();
+          this.unlocked = true;
+          this.stopAll();
+
+          const leadEnv = trackId === 'marimba'
+            ? { attack: 0.008, decay: 0.28, sustain: 0.05, release: 0.35 }
+            : trackId === 'quiz'
+              ? { attack: 0.01, decay: 0.14, sustain: 0.12, release: 0.12 }
+              : { attack: 0.015, decay: 0.2, sustain: 0.2, release: 0.2 };
+
+          this.leadSynth = new window.Tone.Synth({
+            oscillator: { type: track.leadType },
+            envelope: leadEnv,
+            volume: track.leadVol
+          }).toDestination();
+
+          this.bassSynth = new window.Tone.Synth({
+            oscillator: { type: track.bassType },
+            envelope: { attack: 0.02, decay: 0.22, sustain: 0.15, release: 0.25 },
+            volume: track.bassVol
+          }).toDestination();
+
+          window.Tone.Transport.bpm.value = track.bpm;
+
+          this.melodySeq = new window.Tone.Sequence((time, note) => {
+            if (note && this.leadSynth) {
+              this.leadSynth.triggerAttackRelease(note, '8n', time);
+            }
+          }, track.melody, '8n');
+
+          this.bassSeq = new window.Tone.Sequence((time, note) => {
+            if (note && this.bassSynth) {
+              this.bassSynth.triggerAttackRelease(note, '8n', time);
+            }
+          }, track.bass, '8n');
+
+          this.melodySeq.loop = true;
+          this.bassSeq.loop = true;
+          this.melodySeq.start(0);
+          this.bassSeq.start(0);
+          window.Tone.Transport.start();
+          this.isPlaying = true;
+          this.updateUI();
+        } catch (e) {
+          this.isPlaying = false;
+          this.updateUI();
+        }
+      },
+
+      tryAutoStart() {
+        if (this.unlocked || this.isPlaying || this.currentTrack === 'off') return;
+        this.playTrack(this.currentTrack);
+      },
+
+      updateUI() {
+        const isOff = this.currentTrack === 'off';
+        el.musicBtnIcon.textContent = isOff ? '🔇' : '🎵';
+        el.musicBtnIcon.classList.toggle('opacity-60', isOff);
+        el.musicActiveDot.classList.toggle('hidden', isOff || !this.isPlaying);
+        el.btnMusic.classList.toggle('border-sky-300', !isOff && this.isPlaying);
+        el.btnMusic.classList.toggle('bg-sky-50/60', !isOff && this.isPlaying);
+
+        document.querySelectorAll('.music-opt-btn').forEach(btn => {
+          const active = btn.dataset.track === this.currentTrack;
+          const check = btn.querySelector('.music-check');
+          if (check) check.classList.toggle('hidden', !active);
+          btn.classList.toggle('bg-sky-50', active && this.currentTrack !== 'off');
+          btn.classList.toggle('text-sky-700', active && this.currentTrack !== 'off');
+          btn.classList.toggle('bg-rose-50', active && this.currentTrack === 'off');
+          btn.classList.toggle('text-rose-700', active && this.currentTrack === 'off');
+        });
+      }
+    };
+
+    function toggleMusicPopup(forceState) {
+      const willOpen = typeof forceState === 'boolean'
+        ? forceState
+        : el.musicPopup.classList.contains('hidden');
+      el.musicPopup.classList.toggle('hidden', !willOpen);
+      el.btnMusic.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    el.btnMusic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      Sound.click();
+      toggleMusicPopup();
+    });
+
+    document.querySelectorAll('.music-opt-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = btn.dataset.track;
+        MusicPlayer.playTrack(trackId);
+        toggleMusicPopup(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!el.musicPopup.classList.contains('hidden') && !el.musicControlWrap.contains(e.target)) {
+        toggleMusicPopup(false);
+      }
+    });
+
+    // Mulai musik secara otomatis saat interaksi pertama (jika tidak di-mute)
+    const unlockMusicOnce = (e) => {
+      if (el.musicControlWrap.contains(e.target)) return;
+      MusicPlayer.tryAutoStart();
+      document.removeEventListener('pointerdown', unlockMusicOnce);
+    };
+    document.addEventListener('pointerdown', unlockMusicOnce);
+
+    // Boot
+    loadBestScores();
+    MusicPlayer.loadPreference();
+    MusicPlayer.updateUI();
+    renderContinentButtons();
+    updateMenuSelectionUI();
+  </script>
+</body>
+</html>
