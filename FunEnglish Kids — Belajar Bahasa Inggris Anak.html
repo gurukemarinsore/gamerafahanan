@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunEnglish Kids — Belajar Bahasa Inggris Anak</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-sky: #f0f9ff;
+      --bg-sun: #fef9c3;
+      --font-display: 'Fredoka', ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, Comfortaa, sans-serif;
+      --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at 15% 15%, #e0f2fe 0%, transparent 45%),
+                  radial-gradient(circle at 85% 20%, #fef3c7 0%, transparent 40%),
+                  radial-gradient(circle at 50% 90%, #dcfce7 0%, transparent 45%),
+                  #f8fafc;
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: var(--font-display); }
+
+    .btn-bouncy {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .btn-bouncy:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-bouncy:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
+
+    .card-pop {
+      animation: cardPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes cardPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+
+    .float-slow {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .svg-visual img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .tile-btn {
+      min-width: 52px;
+      min-height: 52px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <button id="btn-home" class="btn-bouncy flex items-center gap-2.5 text-left focus:outline-none">
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 text-white flex items-center justify-center shadow-md font-display font-bold text-xl">
+          E
+        </span>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-lg text-slate-800">FunEnglish <span class="text-sky-500">Kids</span></div>
+          <div class="text-[11px] font-bold text-slate-400 hidden sm:block">Belajar TK &amp; SD Kelas 1–2</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-display font-semibold text-sm shadow-sm" title="Total Bintang">
+          <span class="text-base">⭐</span>
+          <span id="total-stars">0</span>
+        </div>
+
+        <button id="btn-mute" class="btn-bouncy w-10 h-10 rounded-full bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-lg shadow-sm" title="Suara Efek Nyala/Mati" aria-label="Suara Efek">
+          <span id="mute-icon">🔊</span>
+        </button>
+
+        <button id="btn-guide" class="btn-bouncy px-3 py-1.5 h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-display font-semibold text-sm flex items-center gap-1 shadow-sm" title="Panduan Orang Tua">
+          <span>ℹ️</span>
+          <span class="hidden sm:inline">Orang Tua</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- VIEW: HOME -->
+    <section id="view-home" class="space-y-6">
+      <!-- Hero -->
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-7 border border-sky-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="text-center sm:text-left space-y-2 max-w-xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold uppercase tracking-wide">
+            <span>🎧</span> Ada Suara Inggris &amp; Indonesia
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-bold text-slate-800 leading-tight">
+            Ayo Main &amp; Belajar <span class="text-sky-500">Bahasa Inggris!</span>
+          </h1>
+          <p class="text-slate-500 font-semibold text-sm sm:text-base">
+            Pilih level sesuai usia anak, dengarkan pengucapannya, lalu kumpulkan bintang dari setiap kategori.
+          </p>
+        </div>
+        <div class="float-slow flex-shrink-0 w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-amber-200 via-yellow-100 to-sky-100 flex items-center justify-center shadow-inner border border-amber-200/70">
+          <div id="hero-mascot" class="w-16 h-16 sm:w-20 sm:h-20 svg-visual flex items-center justify-center text-6xl"></div>
+        </div>
+      </div>
+
+      <!-- Level Tabs -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2" id="level-tabs">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Category Grid -->
+      <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Footer attribution -->
+      <footer class="pt-4 pb-6 text-center text-xs text-slate-400 font-semibold">
+        Gambar ikon vektor SVG gratis oleh <a href="https://github.com/twitter/twemoji" target="_blank" rel="noopener" class="underline hover:text-sky-500">Twemoji (CC-BY 4.0)</a> via jsDelivr CDN · Suara menggunakan Web Speech API bawaan browser.
+      </footer>
+    </section>
+
+    <!-- VIEW: MODE SELECT -->
+    <section id="view-modes" class="hidden space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <button id="btn-back-home" class="btn-bouncy inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 font-display font-semibold shadow-sm">
+          <span>←</span> Kembali
+        </button>
+        <div id="mode-stars-badge" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 font-display font-bold text-sm">
+          ⭐ 0 / 3
+        </div>
+      </div>
+
+      <div id="mode-header" class="bg-white rounded-3xl p-6 border border-sky-100 shadow-sm flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+        <!-- rendered by JS -->
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button data-mode="flashcard" class="mode-card btn-bouncy text-left bg-white rounded-3xl p-5 border-2 border-sky-100 hover:border-sky-400 shadow-sm flex items-start gap-4">
+          <span class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl flex-shrink-0">🃏</span>
+          <div>
+            <h3 class="font-display font-bold text-xl text-slate-800">Kartu Belajar</h3>
+            <p class="text-sm font-semibold text-slate-500 mt-0.5">Lihat gambar besar, dengar suara normal &amp; lambat, serta arti bahasa Indonesia.</p>
+          </div>
+        </button>
+
+        <button data-mode="listen" class="mode-card btn-bouncy text-left bg-white rounded-3xl p-5 border-2 border-emerald-100 hover:border-emerald-400 shadow-sm flex items-start gap-4">
+          <span class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl flex-shrink-0">🎧</span>
+          <div>
+            <h3 class="font-display font-bold text-xl text-slate-800">Dengar &amp; Pilih</h3>
+            <p class="text-sm font-semibold text-slate-500 mt-0.5">Dengarkan suara bahasa Inggris lalu pilih gambar yang tepat. Cocok untuk TK!</p>
+          </div>
+        </button>
+
+        <button data-mode="translate" class="mode-card btn-bouncy text-left bg-white rounded-3xl p-5 border-2 border-amber-100 hover:border-amber-400 shadow-sm flex items-start gap-4">
+          <span class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl flex-shrink-0">🔄</span>
+          <div>
+            <h3 class="font-display font-bold text-xl text-slate-800">Tebak 2 Arah</h3>
+            <p class="text-sm font-semibold text-slate-500 mt-0.5">Pertanyaan bergantian dalam bahasa Indonesia dan Inggris (EN ↔ ID).</p>
+          </div>
+        </button>
+
+        <button data-mode="spell" class="mode-card btn-bouncy text-left bg-white rounded-3xl p-5 border-2 border-violet-100 hover:border-violet-400 shadow-sm flex items-start gap-4">
+          <span class="w-14 h-14 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center text-3xl flex-shrink-0">🔤</span>
+          <div>
+            <h3 class="font-display font-bold text-xl text-slate-800">Susun Huruf</h3>
+            <p class="text-sm font-semibold text-slate-500 mt-0.5">Ketuk balok huruf acak untuk mengeja kata. Seru untuk SD kelas 1–2!</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: FLASHCARD -->
+    <section id="view-flashcard" class="hidden space-y-5 max-w-xl mx-auto">
+      <div class="flex items-center justify-between gap-2">
+        <button class="btn-back-modes btn-bouncy inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 font-display font-semibold shadow-sm text-sm">
+          <span>←</span> Mode
+        </button>
+        <div id="fc-counter" class="px-3.5 py-1.5 rounded-full bg-white border border-sky-100 font-display font-bold text-sky-600 text-sm shadow-sm">
+          1 / 10
+        </div>
+        <button id="fc-autoplay" class="btn-bouncy px-3 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 font-bold text-xs">
+          Auto: ON
+        </button>
+      </div>
+
+      <div class="bg-white rounded-[2rem] p-6 sm:p-8 border-2 border-sky-100 shadow-md text-center space-y-5 card-pop" id="fc-card">
+        <div id="fc-visual" class="w-40 h-40 sm:w-48 sm:h-48 mx-auto rounded-3xl bg-sky-50/70 flex items-center justify-center p-4 svg-visual"></div>
+
+        <div class="space-y-1">
+          <div id="fc-en" class="font-display font-bold text-4xl sm:text-5xl text-slate-800 tracking-wide">Apple</div>
+          <div id="fc-tip" class="text-sm font-bold text-sky-500">baca: /ˈæp.əl/</div>
+          <div id="fc-id" class="inline-block mt-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-display font-semibold text-xl">
+            Apel
+          </div>
+          <div id="fc-example" class="hidden pt-2 text-sm font-semibold text-slate-500 italic"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button id="fc-speak-en" class="btn-bouncy inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-semibold shadow-md">
+            <span class="text-lg">🔊</span> Dengar (EN)
+          </button>
+          <button id="fc-speak-slow" class="btn-bouncy inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-semibold shadow-md">
+            <span class="text-lg">🐢</span> Lambat
+          </button>
+          <button id="fc-speak-id" class="btn-bouncy inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-semibold shadow-md">
+            <span class="text-lg">🇮🇩</span> Arti (ID)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button id="fc-prev" class="btn-bouncy flex-1 py-3.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-display font-bold text-lg shadow-sm disabled:opacity-40">
+          ← Sebelumnya
+        </button>
+        <button id="fc-next" class="btn-bouncy flex-1 py-3.5 rounded-2xl bg-sky-500 text-white font-display font-bold text-lg shadow-md">
+          Berikutnya →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: QUIZ (Listen & Translate) -->
+    <section id="view-quiz" class="hidden space-y-5 max-w-2xl mx-auto">
+      <div class="flex items-center justify-between gap-3">
+        <button class="btn-back-modes btn-bouncy inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 font-display font-semibold shadow-sm text-sm">
+          <span>←</span> Mode
+        </button>
+        <div class="flex-1 max-w-xs h-3.5 bg-white rounded-full overflow-hidden border border-sky-100 shadow-inner">
+          <div id="quiz-progress" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div id="quiz-score-badge" class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-display font-bold text-sm">
+          ⭐ 0
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2rem] p-5 sm:p-7 border-2 border-sky-100 shadow-md text-center space-y-4">
+        <div id="quiz-tag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 font-bold text-xs uppercase tracking-wide">
+          Soal 1 / 6
+        </div>
+        <h2 id="quiz-prompt" class="font-display font-bold text-2xl sm:text-3xl text-slate-800">
+          Dengarkan &amp; pilih gambarnya!
+        </h2>
+        <div id="quiz-word-box" class="hidden py-2 px-5 rounded-2xl bg-amber-50 border border-amber-200 inline-block font-display font-bold text-3xl text-amber-800"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="quiz-replay" class="btn-bouncy pulse-ring inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 text-white font-display font-semibold shadow-md">
+            <span class="text-xl">🔊</span> Putar Suara
+          </button>
+          <button id="quiz-slow" class="btn-bouncy inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-500 text-white font-display font-semibold shadow-md">
+            <span class="text-xl">🐢</span> Lambat
+          </button>
+        </div>
+
+        <div id="quiz-options" class="grid grid-cols-2 gap-3.5 pt-2">
+          <!-- 4 option cards rendered by JS -->
+        </div>
+
+        <div id="quiz-feedback" class="min-h-[44px] flex items-center justify-center font-display font-bold text-lg"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: SPELLING -->
+    <section id="view-spell" class="hidden space-y-5 max-w-xl mx-auto">
+      <div class="flex items-center justify-between gap-3">
+        <button class="btn-back-modes btn-bouncy inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 font-display font-semibold shadow-sm text-sm">
+          <span>←</span> Mode
+        </button>
+        <div class="flex-1 max-w-xs h-3.5 bg-white rounded-full overflow-hidden border border-violet-100 shadow-inner">
+          <div id="spell-progress" class="h-full bg-gradient-to-r from-violet-400 to-sky-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div id="spell-score-badge" class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-display font-bold text-sm">
+          ⭐ 0
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[2rem] p-5 sm:p-7 border-2 border-violet-100 shadow-md text-center space-y-4">
+        <div id="spell-tag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 text-violet-700 font-bold text-xs uppercase tracking-wide">
+          Susun Huruf 1 / 5
+        </div>
+
+        <div id="spell-visual" class="w-32 h-32 sm:w-36 sm:h-36 mx-auto rounded-3xl bg-violet-50/70 flex items-center justify-center p-3 svg-visual"></div>
+
+        <div id="spell-hint-id" class="font-display font-bold text-2xl text-slate-700">Apel</div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="spell-speak" class="btn-bouncy inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-sky-500 text-white font-display font-semibold text-sm shadow-sm">
+            🔊 Dengar Kata
+          </button>
+          <button id="spell-slow" class="btn-bouncy inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-500 text-white font-display font-semibold text-sm shadow-sm">
+            🐢 Lambat
+          </button>
+          <button id="spell-clue" class="btn-bouncy inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 font-display font-semibold text-sm">
+            💡 Bantuan
+          </button>
+        </div>
+
+        <!-- Answer slots -->
+        <div id="spell-slots" class="flex flex-wrap items-center justify-center gap-2 py-2 min-h-[68px]"></div>
+
+        <!-- Letter bank -->
+        <div id="spell-bank" class="flex flex-wrap items-center justify-center gap-2 pt-1 min-h-[60px]"></div>
+
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button id="spell-clear" class="btn-bouncy px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-display font-semibold text-sm">
+            ↺ Ulangi
+          </button>
+          <button id="spell-backspace" class="btn-bouncy px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-display font-semibold text-sm">
+            ⌫ Hapus
+          </button>
+        </div>
+
+        <div id="spell-feedback" class="min-h-[36px] flex items-center justify-center font-display font-bold text-lg"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESULT -->
+    <section id="view-result" class="hidden max-w-md mx-auto">
+      <div class="bg-white rounded-[2rem] p-7 border-2 border-amber-200 shadow-lg text-center space-y-5 card-pop">
+        <div id="res-trophy" class="text-7xl">🏆</div>
+        <h2 id="res-title" class="font-display font-bold text-3xl text-slate-800">Hebat Sekali!</h2>
+        <div id="res-stars" class="flex items-center justify-center gap-2 text-4xl"></div>
+        <p id="res-summary" class="text-slate-600 font-bold text-base"></p>
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button id="res-retry" class="btn-bouncy flex-1 py-3.5 rounded-2xl bg-sky-500 text-white font-display font-bold text-lg shadow-md">
+            Main Lagi ↺
+          </button>
+          <button id="res-home" class="btn-bouncy flex-1 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-display font-bold text-lg">
+            Pilih Kategori
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PARENT GUIDE MODAL -->
+  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-sky-100 space-y-4 max-h-[90vh] overflow-y-auto card-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-2xl text-slate-800">Panduan Orang Tua</h3>
+        <button id="btn-close-guide" class="btn-bouncy w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg flex items-center justify-center">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-600 font-semibold leading-relaxed">
+        <p>
+          <strong>1. Tanpa Server &amp; Aman untuk Anak:</strong> Aplikasi ini statis (cukup unggah file <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> ini ke GitHub Pages). Tidak ada iklan, pelacak, atau login. Progres bintang disimpan di browser perangkat ini (<code class="bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code>).
+        </p>
+        <p>
+          <strong>2. Suara Pengucapan:</strong> Menggunakan <em>Web Speech API</em> bawaan browser (gratis). Untuk anak TK, gunakan tombol <strong>🐢 Lambat</strong> agar pelafalan terdengar lebih jelas. Jika suara tidak muncul di HP, pastikan volume media aktif dan mode senyap tidak memblokir browser.
+        </p>
+        <p>
+          <strong>3. Gambar Vektor Gratis:</strong> Ikon diambil otomatis dari CDN <strong>Twemoji SVG</strong> (CC-BY 4.0). Warna, angka, dan bentuk menggunakan SVG inline buatan langsung agar selalu tampil tajam. Jika internet terputus, aplikasi otomatis menampilkan emoji bawaan perangkat.
+        </p>
+        <p>
+          <strong>4. Cara Menambah Kosakata:</strong> Buka <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> di editor teks lalu tambahkan baris baru di bagian <code class="bg-slate-100 px-1.5 py-0.5 rounded">VOCAB_CATEGORIES</code>.
+        </p>
+      </div>
+      <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-reset-progress" class="btn-bouncy px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-display font-semibold text-sm">
+          Reset Bintang
+        </button>
+        <button id="btn-ok-guide" class="btn-bouncy px-5 py-2 rounded-xl bg-sky-500 text-white font-display font-semibold text-sm">
+          Mengerti
+        </button>
+      </div>
+      <div id="reset-confirm-bar" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs font-bold text-rose-700">
+        <span>Yakin ingin hapus semua bintang?</span>
+        <div class="flex gap-2">
+          <button id="btn-reset-cancel" class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-600">Batal</button>
+          <button id="btn-reset-yes" class="px-3 py-1 rounded-lg bg-rose-500 text-white">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-800 text-white font-display font-semibold text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /* =====================================================================
+       DATA KOSAKATA — MUDAH DITAMBAH / DIEDIT UNTUK GITHUB PAGES
+       Tipe visual:
+       - { emoji: '🍎' }                -> Twemoji SVG via jsDelivr CDN (+ fallback emoji)
+       - { color: '#ef4444' }           -> Inline SVG percikan/kartu warna
+       - { number: 3, emoji: '⭐' }     -> Inline SVG angka + jumlah benda
+       - { shape: 'circle', color: ... }-> Inline SVG bentuk geometri
+       ===================================================================== */
+    const LEVELS = [
+      { id: 1, title: 'Level 1: Pemula', subtitle: 'TK (4–6 Tahun)', color: 'sky', badge: '🌱' },
+      { id: 2, title: 'Level 2: Dasar', subtitle: 'SD Kelas 1', color: 'emerald', badge: '🌿' },
+      { id: 3, title: 'Level 3: Sehari-hari', subtitle: 'SD Kelas 2', color: 'violet', badge: '🌳' }
+    ];
+
+    const VOCAB_CATEGORIES = [
+      // ==================== LEVEL 1 (TK) ====================
+      {
+        id: 'colors', level: 1, title: 'Colors', idTitle: 'Warna Dasar',
+        icon: '🎨', accent: 'from-pink-400 to-rose-400', bg: 'bg-rose-50', border: 'border-rose-200',
+        words: [
+          { en: 'Red', id: 'Merah', tip: 'red', visual: { color: '#ef4444' }, ex: 'It is a red apple.' },
+          { en: 'Blue', id: 'Biru', tip: 'bluu', visual: { color: '#3b82f6' }, ex: 'The sky is blue.' },
+          { en: 'Yellow', id: 'Kuning', tip: 'ye-lou', visual: { color: '#facc15' }, ex: 'The sun is yellow.' },
+          { en: 'Green', id: 'Hijau', tip: 'griin', visual: { color: '#22c55e' }, ex: 'The leaf is green.' },
+          { en: 'Orange', id: 'Oranye', tip: 'o-renj', visual: { color: '#f97316' }, ex: 'I like orange juice.' },
+          { en: 'Purple', id: 'Ungu', tip: 'per-pel', visual: { color: '#a855f7' }, ex: 'A purple grape.' },
+          { en: 'Pink', id: 'Merah Muda', tip: 'pingk', visual: { color: '#ec4899' }, ex: 'A pink flower.' },
+          { en: 'Black', id: 'Hitam', tip: 'blek', visual: { color: '#1e293b' }, ex: 'A black cat.' }
+        ]
+      },
+      {
+        id: 'numbers1', level: 1, title: 'Numbers 1–10', idTitle: 'Angka 1–10',
+        icon: '🔢', accent: 'from-sky-400 to-blue-500', bg: 'bg-sky-50', border: 'border-sky-200',
+        words: [
+          { en: 'One', id: 'Satu', tip: 'wan', visual: { number: 1, emoji: '⭐' } },
+          { en: 'Two', id: 'Dua', tip: 'tuu', visual: { number: 2, emoji: '🍎' } },
+          { en: 'Three', id: 'Tiga', tip: 'thrii', visual: { number: 3, emoji: '🎈' } },
+          { en: 'Four', id: 'Empat', tip: 'for', visual: { number: 4, emoji: '🌸' } },
+          { en: 'Five', id: 'Lima', tip: 'faif', visual: { number: 5, emoji: '🐟' } },
+          { en: 'Six', id: 'Enam', tip: 'siks', visual: { number: 6, emoji: '🍪' } },
+          { en: 'Seven', id: 'Tujuh', tip: 'se-ven', visual: { number: 7, emoji: '🍓' } },
+          { en: 'Eight', id: 'Delapan', tip: 'eit', visual: { number: 8, emoji: '🐝' } },
+          { en: 'Nine', id: 'Sembilan', tip: 'nain', visual: { number: 9, emoji: '🍬' } },
+          { en: 'Ten', id: 'Sepuluh', tip: 'ten', visual: { number: 10, emoji: '🌟' } }
+        ]
+      },
+      {
+        id: 'animals', level: 1, title: 'Animals', idTitle: 'Hewan Lucu',
+        icon: '🐱', accent: 'from-amber-400 to-orange-400', bg: 'bg-amber-50', border: 'border-amber-200',
+        words: [
+          { en: 'Cat', id: 'Kucing', tip: 'ket', visual: { emoji: '🐱' }, ex: 'I like cats.' },
+          { en: 'Dog', id: 'Anjing', tip: 'dog', visual: { emoji: '🐶' }, ex: 'The dog is cute.' },
+          { en: 'Bird', id: 'Burung', tip: 'berd', visual: { emoji: '🐦' }, ex: 'A bird can fly.' },
+          { en: 'Fish', id: 'Ikan', tip: 'fish', visual: { emoji: '🐟' }, ex: 'A fish can swim.' },
+          { en: 'Rabbit', id: 'Kelinci', tip: 're-bit', visual: { emoji: '🐰' }, ex: 'A white rabbit.' },
+          { en: 'Duck', id: 'Bebek', tip: 'dak', visual: { emoji: '🦆' }, ex: 'A yellow duck.' },
+          { en: 'Cow', id: 'Sapi', tip: 'kau', visual: { emoji: '🐮' }, ex: 'The cow gives milk.' },
+          { en: 'Lion', id: 'Singa', tip: 'lai-en', visual: { emoji: '🦁' }, ex: 'A big lion.' },
+          { en: 'Elephant', id: 'Gajah', tip: 'e-le-fent', visual: { emoji: '🐘' }, ex: 'The elephant is big.' },
+          { en: 'Monkey', id: 'Monyet', tip: 'mang-ki', visual: { emoji: '🐵' }, ex: 'A happy monkey.' },
+          { en: 'Frog', id: 'Katak', tip: 'frog', visual: { emoji: '🐸' }, ex: 'A green frog.' },
+          { en: 'Bear', id: 'Beruang', tip: 'ber', visual: { emoji: '🐻' }, ex: 'A brown bear.' }
+        ]
+      },
+      {
+        id: 'fruits', level: 1, title: 'Fruits', idTitle: 'Buah-buahan',
+        icon: '🍎', accent: 'from-lime-400 to-emerald-500', bg: 'bg-emerald-50', border: 'border-emerald-200',
+        words: [
+          { en: 'Apple', id: 'Apel', tip: 'e-pel', visual: { emoji: '🍎' }, ex: 'A red apple.' },
+          { en: 'Banana', id: 'Pisang', tip: 'ba-na-na', visual: { emoji: '🍌' }, ex: 'A yellow banana.' },
+          { en: 'Orange', id: 'Jeruk', tip: 'o-renj', visual: { emoji: '🍊' }, ex: 'A sweet orange.' },
+          { en: 'Mango', id: 'Mangga', tip: 'meng-go', visual: { emoji: '🥭' }, ex: 'I love mango.' },
+          { en: 'Strawberry', id: 'Stroberi', tip: 'stro-be-ri', visual: { emoji: '🍓' }, ex: 'A small strawberry.' },
+          { en: 'Watermelon', id: 'Semangka', tip: 'wo-ter-me-len', visual: { emoji: '🍉' }, ex: 'Fresh watermelon.' },
+          { en: 'Grape', id: 'Anggur', tip: 'greip', visual: { emoji: '🍇' }, ex: 'Purple grapes.' },
+          { en: 'Pineapple', id: 'Nanas', tip: 'pain-e-pel', visual: { emoji: '🍍' }, ex: 'A big pineapple.' },
+          { en: 'Lemon', id: 'Lemon', tip: 'le-men', visual: { emoji: '🍋' }, ex: 'A sour lemon.' },
+          { en: 'Cherry', id: 'Ceri', tip: 'che-ri', visual: { emoji: '🍒' }, ex: 'Two red cherries.' }
+        ]
+      },
+
+      // ==================== LEVEL 2 (SD KELAS 1) ====================
+      {
+        id: 'body', level: 2, title: 'Body Parts', idTitle: 'Anggota Tubuh',
+        icon: '🖐️', accent: 'from-teal-400 to-emerald-500', bg: 'bg-teal-50', border: 'border-teal-200',
+        words: [
+          { en: 'Eye', id: 'Mata', tip: 'ai', visual: { emoji: '👁️' }, ex: 'I have two eyes.' },
+          { en: 'Ear', id: 'Telinga', tip: 'ir', visual: { emoji: '👂' }, ex: 'Touch your ear.' },
+          { en: 'Nose', id: 'Hidung', tip: 'nouz', visual: { emoji: '👃' }, ex: 'This is my nose.' },
+          { en: 'Mouth', id: 'Mulut', tip: 'mauth', visual: { emoji: '👄' }, ex: 'Open your mouth.' },
+          { en: 'Hand', id: 'Tangan', tip: 'hend', visual: { emoji: '✋' }, ex: 'Wash your hands.' },
+          { en: 'Foot', id: 'Kaki', tip: 'fut', visual: { emoji: '🦶' }, ex: 'My left foot.' },
+          { en: 'Tooth', id: 'Gigi', tip: 'tuth', visual: { emoji: '🦷' }, ex: 'Brush your teeth.' },
+          { en: 'Heart', id: 'Jantung / Hati', tip: 'hart', visual: { emoji: '❤️' }, ex: 'A red heart.' },
+          { en: 'Arm', id: 'Lengan', tip: 'arm', visual: { emoji: '💪' }, ex: 'Strong arm.' },
+          { en: 'Brain', id: 'Otak', tip: 'brein', visual: { emoji: '🧠' }, ex: 'A smart brain.' }
+        ]
+      },
+      {
+        id: 'family', level: 2, title: 'Family', idTitle: 'Keluargaku',
+        icon: '👨‍👩‍👧‍👦', accent: 'from-rose-400 to-pink-500', bg: 'bg-pink-50', border: 'border-pink-200',
+        words: [
+          { en: 'Mother', id: 'Ibu', tip: 'ma-dher', visual: { emoji: '👩' }, ex: 'I love my mother.' },
+          { en: 'Father', id: 'Ayah', tip: 'fa-dher', visual: { emoji: '👨' }, ex: 'My father is kind.' },
+          { en: 'Baby', id: 'Bayi', tip: 'bei-bi', visual: { emoji: '👶' }, ex: 'A cute baby.' },
+          { en: 'Boy', id: 'Anak Laki-laki', tip: 'boi', visual: { emoji: '👦' }, ex: 'A happy boy.' },
+          { en: 'Girl', id: 'Anak Perempuan', tip: 'gerl', visual: { emoji: '👧' }, ex: 'A smart girl.' },
+          { en: 'Grandmother', id: 'Nenek', tip: 'grend-ma-dher', visual: { emoji: '👵' }, ex: 'My grandmother.' },
+          { en: 'Grandfather', id: 'Kakek', tip: 'grend-fa-dher', visual: { emoji: '👴' }, ex: 'My grandfather.' },
+          { en: 'Family', id: 'Keluarga', tip: 'fe-mi-li', visual: { emoji: '👨‍👩‍👧‍👦' }, ex: 'I love my family.' }
+        ]
+      },
+      {
+        id: 'school', level: 2, title: 'School Items', idTitle: 'Benda Sekolah',
+        icon: '🎒', accent: 'from-indigo-400 to-sky-500', bg: 'bg-indigo-50', border: 'border-indigo-200',
+        words: [
+          { en: 'Book', id: 'Buku', tip: 'buk', visual: { emoji: '📘' }, ex: 'Open your book.' },
+          { en: 'Pencil', id: 'Pensil', tip: 'pen-sil', visual: { emoji: '✏️' }, ex: 'A sharp pencil.' },
+          { en: 'Pen', id: 'Pulpen', tip: 'pen', visual: { emoji: '🖊️' }, ex: 'A blue pen.' },
+          { en: 'Bag', id: 'Tas Sekolah', tip: 'beg', visual: { emoji: '🎒' }, ex: 'My school bag.' },
+          { en: 'Scissors', id: 'Gunting', tip: 'si-zers', visual: { emoji: '✂️' }, ex: 'Careful with scissors.' },
+          { en: 'Ruler', id: 'Penggaris', tip: 'ru-ler', visual: { emoji: '📏' }, ex: 'A long ruler.' },
+          { en: 'Paper', id: 'Kertas', tip: 'pei-per', visual: { emoji: '📄' }, ex: 'A white paper.' },
+          { en: 'Clock', id: 'Jam', tip: 'klok', visual: { emoji: '⏰' }, ex: 'Look at the clock.' },
+          { en: 'Bell', id: 'Bel', tip: 'bel', visual: { emoji: '🔔' }, ex: 'The school bell.' },
+          { en: 'Computer', id: 'Komputer', tip: 'kom-pyu-ter', visual: { emoji: '💻' }, ex: 'A new computer.' }
+        ]
+      },
+      {
+        id: 'food', level: 2, title: 'Food & Drinks', idTitle: 'Makanan & Minuman',
+        icon: '🥛', accent: 'from-orange-400 to-amber-500', bg: 'bg-orange-50', border: 'border-orange-200',
+        words: [
+          { en: 'Rice', id: 'Nasi', tip: 'rais', visual: { emoji: '🍚' }, ex: 'I eat warm rice.' },
+          { en: 'Bread', id: 'Roti', tip: 'bred', visual: { emoji: '🍞' }, ex: 'Bread for breakfast.' },
+          { en: 'Egg', id: 'Telur', tip: 'eg', visual: { emoji: '🥚' }, ex: 'One white egg.' },
+          { en: 'Milk', id: 'Susu', tip: 'milk', visual: { emoji: '🥛' }, ex: 'Drink your milk.' },
+          { en: 'Water', id: 'Air', tip: 'wo-ter', visual: { emoji: '💧' }, ex: 'Drink clean water.' },
+          { en: 'Juice', id: 'Jus', tip: 'jus', visual: { emoji: '🧃' }, ex: 'Fresh orange juice.' },
+          { en: 'Cheese', id: 'Keju', tip: 'chiiz', visual: { emoji: '🧀' }, ex: 'Yellow cheese.' },
+          { en: 'Pizza', id: 'Pizza', tip: 'pi-tsa', visual: { emoji: '🍕' }, ex: 'Yummy pizza.' },
+          { en: 'Cake', id: 'Kue', tip: 'keik', visual: { emoji: '🎂' }, ex: 'A birthday cake.' },
+          { en: 'Ice Cream', id: 'Es Krim', tip: 'ais kriim', visual: { emoji: '🍦' }, ex: 'Cold ice cream.' }
+        ]
+      },
+      {
+        id: 'numbers2', level: 2, title: 'Numbers 11–20', idTitle: 'Angka 11–20',
+        icon: '🔟', accent: 'from-cyan-400 to-blue-500', bg: 'bg-cyan-50', border: 'border-cyan-200',
+        words: [
+          { en: 'Eleven', id: 'Sebelas', tip: 'i-le-ven', visual: { number: 11 } },
+          { en: 'Twelve', id: 'Dua Belas', tip: 'twelf', visual: { number: 12 } },
+          { en: 'Thirteen', id: 'Tiga Belas', tip: 'ther-tiin', visual: { number: 13 } },
+          { en: 'Fourteen', id: 'Empat Belas', tip: 'for-tiin', visual: { number: 14 } },
+          { en: 'Fifteen', id: 'Lima Belas', tip: 'fif-tiin', visual: { number: 15 } },
+          { en: 'Sixteen', id: 'Enam Belas', tip: 'siks-tiin', visual: { number: 16 } },
+          { en: 'Seventeen', id: 'Tujuh Belas', tip: 'se-ven-tiin', visual: { number: 17 } },
+          { en: 'Eighteen', id: 'Delapan Belas', tip: 'ei-tiin', visual: { number: 18 } },
+          { en: 'Nineteen', id: 'Sembilan Belas', tip: 'nain-tiin', visual: { number: 19 } },
+          { en: 'Twenty', id: 'Dua Puluh', tip: 'twen-ti', visual: { number: 20 } }
+        ]
+      },
+
+      // ==================== LEVEL 3 (SD KELAS 2) ====================
+      {
+        id: 'actions', level: 3, title: 'Action Verbs', idTitle: 'Kata Kerja',
+        icon: '🏃', accent: 'from-violet-500 to-purple-500', bg: 'bg-violet-50', border: 'border-violet-200',
+        words: [
+          { en: 'Run', id: 'Berlari', tip: 'ran', visual: { emoji: '🏃' }, ex: 'I can run fast.' },
+          { en: 'Walk', id: 'Berjalan', tip: 'wok', visual: { emoji: '🚶' }, ex: 'Walk to school.' },
+          { en: 'Sleep', id: 'Tidur', tip: 'sliip', visual: { emoji: '😴' }, ex: 'Time to sleep.' },
+          { en: 'Eat', id: 'Makan', tip: 'iit', visual: { emoji: '🍽️' }, ex: 'Let us eat!' },
+          { en: 'Drink', id: 'Minum', tip: 'dringk', visual: { emoji: '🥤' }, ex: 'Drink more water.' },
+          { en: 'Read', id: 'Membaca', tip: 'riid', visual: { emoji: '📖' }, ex: 'I read a book.' },
+          { en: 'Write', id: 'Menulis', tip: 'rait', visual: { emoji: '✍️' }, ex: 'Write your name.' },
+          { en: 'Sing', id: 'Menyanyi', tip: 'sing', visual: { emoji: '🎤' }, ex: 'Sing a song.' },
+          { en: 'Dance', id: 'Menari', tip: 'dens', visual: { emoji: '💃' }, ex: 'We like to dance.' },
+          { en: 'Swim', id: 'Berenang', tip: 'swim', visual: { emoji: '🏊' }, ex: 'I swim in the pool.' }
+        ]
+      },
+      {
+        id: 'weather', level: 3, title: 'Weather & Nature', idTitle: 'Cuaca & Alam',
+        icon: '🌈', accent: 'from-sky-400 to-indigo-500', bg: 'bg-sky-50', border: 'border-sky-200',
+        words: [
+          { en: 'Sun', id: 'Matahari', tip: 'san', visual: { emoji: '☀️' }, ex: 'The sun is bright.' },
+          { en: 'Rain', id: 'Hujan', tip: 'rein', visual: { emoji: '🌧️' }, ex: 'It is raining.' },
+          { en: 'Cloud', id: 'Awan', tip: 'klaud', visual: { emoji: '☁️' }, ex: 'A white cloud.' },
+          { en: 'Rainbow', id: 'Pelangi', tip: 'rein-bou', visual: { emoji: '🌈' }, ex: 'Look at the rainbow!' },
+          { en: 'Star', id: 'Bintang', tip: 'star', visual: { emoji: '⭐' }, ex: 'A shining star.' },
+          { en: 'Moon', id: 'Bulan', tip: 'muun', visual: { emoji: '🌙' }, ex: 'Good night moon.' },
+          { en: 'Tree', id: 'Pohon', tip: 'trii', visual: { emoji: '🌳' }, ex: 'A tall tree.' },
+          { en: 'Flower', id: 'Bunga', tip: 'flau-er', visual: { emoji: '🌻' }, ex: 'A pretty flower.' }
+        ]
+      },
+      {
+        id: 'clothes', level: 3, title: 'Clothes', idTitle: 'Pakaian',
+        icon: '👕', accent: 'from-fuchsia-400 to-pink-500', bg: 'bg-fuchsia-50', border: 'border-fuchsia-200',
+        words: [
+          { en: 'Shirt', id: 'Baju / Kaos', tip: 'shert', visual: { emoji: '👕' }, ex: 'A blue shirt.' },
+          { en: 'Pants', id: 'Celana', tip: 'pents', visual: { emoji: '👖' }, ex: 'Long pants.' },
+          { en: 'Dress', id: 'Gaun', tip: 'dres', visual: { emoji: '👗' }, ex: 'A pretty dress.' },
+          { en: 'Shoes', id: 'Sepatu', tip: 'shuuz', visual: { emoji: '👟' }, ex: 'Clean your shoes.' },
+          { en: 'Hat', id: 'Topi', tip: 'het', visual: { emoji: '🧢' }, ex: 'Wear a hat.' },
+          { en: 'Socks', id: 'Kaus Kaki', tip: 'soks', visual: { emoji: '🧦' }, ex: 'White socks.' },
+          { en: 'Glasses', id: 'Kacamata', tip: 'gle-ses', visual: { emoji: '👓' }, ex: 'My glasses.' },
+          { en: 'Jacket', id: 'Jaket', tip: 'je-ket', visual: { emoji: '🧥' }, ex: 'A warm jacket.' }
+        ]
+      },
+      {
+        id: 'shapes', level: 3, title: 'Shapes & Feelings', idTitle: 'Bentuk & Perasaan',
+        icon: '⭐', accent: 'from-amber-400 to-rose-400', bg: 'bg-amber-50', border: 'border-amber-200',
+        words: [
+          { en: 'Circle', id: 'Lingkaran', tip: 'ser-kel', visual: { shape: 'circle', color: '#0ea5e9' }, ex: 'A blue circle.' },
+          { en: 'Square', id: 'Persegi', tip: 'skwer', visual: { shape: 'square', color: '#22c55e' }, ex: 'A green square.' },
+          { en: 'Triangle', id: 'Segitiga', tip: 'trai-eng-gel', visual: { shape: 'triangle', color: '#f97316' }, ex: 'An orange triangle.' },
+          { en: 'Star', id: 'Bintang', tip: 'star', visual: { shape: 'star', color: '#facc15' }, ex: 'A yellow star.' },
+          { en: 'Happy', id: 'Senang', tip: 'he-pi', visual: { emoji: '😄' }, ex: 'I am happy!' },
+          { en: 'Sad', id: 'Sedih', tip: 'sed', visual: { emoji: '😢' }, ex: 'Do not be sad.' },
+          { en: 'Hot', id: 'Panas', tip: 'hot', visual: { emoji: '🔥' }, ex: 'The soup is hot.' },
+          { en: 'Cold', id: 'Dingin', tip: 'kould', visual: { emoji: '🥶' }, ex: 'Ice is cold.' }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       HELPER: GAMBAR SVG CDN (TWEMOJI) + SVG INLINE + FALLBACK AMAN
+       ===================================================================== */
+    function emojiToCodePoint(emoji) {
+      const codePoints = [];
+      for (const ch of emoji) {
+        const cp = ch.codePointAt(0);
+        if (cp === 0xfe0f && !emoji.includes('\u200d')) continue;
+        codePoints.push(cp.toString(16));
+      }
+      return codePoints.join('-');
+    }
+
+    function getTwemojiUrl(emoji) {
+      const cp = emojiToCodePoint(emoji);
+      return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${cp}.svg`;
+    }
+
+    function renderVisualHTML(visual, sizeClass = 'w-28 h-28') {
+      if (!visual) return '';
+      if (visual.color && !visual.shape) {
+        const border = visual.color === '#facc15' ? '#eab308' : visual.color;
+        return `
+          <svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm" aria-hidden="true">
+            <circle cx="60" cy="60" r="46" fill="${visual.color}" stroke="${border}" stroke-width="4" />
+            <ellipse cx="45" cy="42" rx="14" ry="9" transform="rotate(-25 45 42)" fill="white" opacity="0.32"/>
+            <circle cx="88" cy="30" r="8" fill="${visual.color}" opacity="0.75"/>
+            <circle cx="28" cy="88" r="6" fill="${visual.color}" opacity="0.65"/>
+          </svg>
+        `;
+      }
+      if (visual.shape) {
+        const c = visual.color || '#0ea5e9';
+        if (visual.shape === 'circle') {
+          return `<svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm"><circle cx="60" cy="60" r="46" fill="${c}"/></svg>`;
+        }
+        if (visual.shape === 'square') {
+          return `<svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm"><rect x="18" y="18" width="84" height="84" rx="14" fill="${c}"/></svg>`;
+        }
+        if (visual.shape === 'triangle') {
+          return `<svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm"><polygon points="60,14 108,100 12,100" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/></svg>`;
+        }
+        if (visual.shape === 'star') {
+          return `<svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm"><polygon points="60,10 74,42 110,45 82,69 91,104 60,86 29,104 38,69 10,45 46,42" fill="${c}" stroke="#eab308" stroke-width="4" stroke-linejoin="round"/></svg>`;
+        }
+      }
+      if (visual.number !== undefined) {
+        const num = visual.number;
+        if (visual.emoji && num <= 10) {
+          const dots = Array.from({ length: num }, () => `<span class="text-lg sm:text-xl leading-none">${visual.emoji}</span>`).join('');
+          return `
+            <div class="flex flex-col items-center justify-center gap-1 w-full h-full">
+              <div class="font-display font-bold text-5xl sm:text-6xl text-sky-600 leading-none drop-shadow-sm">${num}</div>
+              <div class="flex flex-wrap justify-center gap-0.5 max-w-[140px]">${dots}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-cyan-400 to-blue-500 text-white flex items-center justify-center shadow-md font-display font-bold text-5xl sm:text-6xl">
+            ${num}
+          </div>
+        `;
+      }
+      if (visual.emoji) {
+        const url = getTwemojiUrl(visual.emoji);
+        const safeEmoji = visual.emoji.replace(/"/g, '&quot;');
+        return `<img src="${url}" alt="${safeEmoji}" class="${sizeClass} select-none" loading="lazy" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'text-6xl sm:text-7xl leading-none',textContent:'${safeEmoji}'}));" />`;
+      }
+      return '';
+    }
+
+    /* =====================================================================
+       STATE & PERSISTENCE (localStorage aman dalam try/catch)
+       ===================================================================== */
+    const STORAGE_KEY = 'funenglish_kids_progress_v1';
+    let state = {
+      level: 1,
+      categoryId: null,
+      mode: null,
+      muted: false,
+      autoPlay: true,
+      stars: {}, // { categoryId: 0..3 }
+      // flashcard
+      fcIndex: 0,
+      // quiz
+      quizQuestions: [],
+      quizIndex: 0,
+      quizScore: 0,
+      quizLocked: false,
+      // spell
+      spellWords: [],
+      spellIndex: 0,
+      spellScore: 0,
+      spellSelected: [], // array of { char, bankIdx }
+      spellBank: [],     // array of { char, used }
+      spellLocked: false,
+      lastResultMode: null
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.stars = parsed.stars || {};
+            state.muted = Boolean(parsed.muted);
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          stars: state.stars,
+          muted: state.muted
+        }));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function getTotalStars() {
+      return Object.values(state.stars).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+
+    function updateStarDisplays() {
+      document.getElementById('total-stars').textContent = getTotalStars();
+      if (state.categoryId) {
+        const st = state.stars[state.categoryId] || 0;
+        document.getElementById('mode-stars-badge').textContent = `⭐ ${st} / 3`;
+      }
+    }
+
+    /* =====================================================================
+       AUDIO: WEB SPEECH API (EN & ID) + WEB AUDIO SFX
+       ===================================================================== */
+    let voices = [];
+    let audioCtx = null;
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        voices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text, lang = 'en-US', rate = 0.9) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser ini belum mendukung suara teks.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.rate = rate;
+        utter.pitch = 1.05;
+
+        const targetPrefix = lang.slice(0, 2).toLowerCase();
+        const exact = voices.find(v => v.lang.toLowerCase() === lang.toLowerCase());
+        const partial = voices.find(v => v.lang.toLowerCase().startsWith(targetPrefix));
+        if (exact) utter.voice = exact;
+        else if (partial) utter.voice = partial;
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('Tidak dapat memutar suara saat ini.');
+      }
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', delay = 0, vol = 0.12) {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function sfxTap() { playTone(520, 0.07, 'triangle', 0, 0.08); }
+    function sfxCorrect() {
+      playTone(523.25, 0.12, 'sine', 0, 0.12);
+      playTone(659.25, 0.12, 'sine', 0.09, 0.12);
+      playTone(783.99, 0.22, 'sine', 0.18, 0.14);
+    }
+    function sfxWrong() {
+      playTone(260, 0.16, 'triangle', 0, 0.11);
+      playTone(210, 0.2, 'triangle', 0.12, 0.09);
+    }
+    function sfxWin() {
+      playTone(523.25, 0.12, 'sine', 0, 0.12);
+      playTone(659.25, 0.12, 'sine', 0.1, 0.12);
+      playTone(783.99, 0.12, 'sine', 0.2, 0.12);
+      playTone(1046.5, 0.35, 'sine', 0.3, 0.15);
+    }
+
+    function fireConfetti(small = false) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: small ? 30 : 90,
+        spread: small ? 55 : 80,
+        origin: { y: small ? 0.7 : 0.55 }
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    /* =====================================================================
+       NAVIGATION & RENDERING
+       ===================================================================== */
+    const VIEWS = ['view-home', 'view-modes', 'view-flashcard', 'view-quiz', 'view-spell', 'view-result'];
+    function showView(id) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      VIEWS.forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getCurrentCategory() {
+      return VOCAB_CATEGORIES.find(c => c.id === state.categoryId);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderHome() {
+      updateStarDisplays();
+      // Level tabs
+      const tabsEl = document.getElementById('level-tabs');
+      tabsEl.innerHTML = LEVELS.map(lv => {
+        const active = state.level === lv.id;
+        const activeStyle = active
+          ? 'bg-sky-500 text-white border-sky-500 shadow-md'
+          : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300';
+        return `
+          <button data-level="${lv.id}" class="btn-bouncy px-4 py-2.5 rounded-2xl border-2 font-display font-bold text-sm sm:text-base flex items-center gap-2 ${activeStyle}">
+            <span>${lv.badge}</span>
+            <span>${lv.title}</span>
+            <span class="text-xs font-extrabold opacity-80 hidden sm:inline">(${lv.subtitle})</span>
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfxTap();
+          state.level = Number(btn.dataset.level);
+          renderHome();
+        });
+      });
+
+      // Categories
+      const grid = document.getElementById('category-grid');
+      const cats = VOCAB_CATEGORIES.filter(c => c.level === state.level);
+      grid.innerHTML = cats.map(cat => {
+        const st = state.stars[cat.id] || 0;
+        const starHtml = [1, 2, 3].map(n => n <= st ? '⭐' : '<span class="opacity-25">⭐</span>').join('');
+        return `
+          <button data-cat="${cat.id}" class="btn-bouncy text-left bg-white rounded-3xl p-5 border-2 ${cat.border} shadow-sm hover:shadow-md flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3 w-full">
+              <div class="w-14 h-14 rounded-2xl ${cat.bg} flex items-center justify-center text-3xl svg-visual flex-shrink-0">
+                ${renderVisualHTML({ emoji: cat.icon }, 'w-11 h-11')}
+              </div>
+              <div class="text-sm tracking-tight">${starHtml}</div>
+            </div>
+            <div>
+              <div class="font-display font-bold text-xl text-slate-800">${cat.title}</div>
+              <div class="text-sm font-bold text-slate-500">${cat.idTitle} · ${cat.words.length} kata</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfxTap();
+          state.categoryId = btn.dataset.cat;
+          openModeSelect();
+        });
+      });
+    }
+
+    function openModeSelect() {
+      const cat = getCurrentCategory();
+      if (!cat) return;
+      updateStarDisplays();
+      const header = document.getElementById('mode-header');
+      header.innerHTML = `
+        <div class="w-20 h-20 rounded-3xl ${cat.bg} border-2 ${cat.border} flex items-center justify-center svg-visual flex-shrink-0">
+          ${renderVisualHTML({ emoji: cat.icon }, 'w-14 h-14')}
+        </div>
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-500">Level ${cat.level} · ${cat.words.length} Kosakata</div>
+          <h2 class="font-display font-bold text-3xl text-slate-800">${cat.title}</h2>
+          <p class="text-slate-500 font-semibold">${cat.idTitle} — pilih cara bermain!</p>
+        </div>
+      `;
+      showView('view-modes');
+    }
+
+    /* =====================================================================
+       MODE 1: FLASHCARD
+       ===================================================================== */
+    function startFlashcard() {
+      state.fcIndex = 0;
+      showView('view-flashcard');
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const cat = getCurrentCategory();
+      const word = cat.words[state.fcIndex];
+      document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${cat.words.length}`;
+      document.getElementById('fc-visual').innerHTML = renderVisualHTML(word.visual, 'w-32 h-32 sm:w-40 sm:h-40');
+      document.getElementById('fc-en').textContent = word.en;
+      document.getElementById('fc-tip').textContent = word.tip ? `dibaca: ${word.tip}` : '';
+      document.getElementById('fc-id').textContent = word.id;
+
+      const exEl = document.getElementById('fc-example');
+      if (word.ex) {
+        exEl.textContent = `"${word.ex}"`;
+        exEl.classList.remove('hidden');
+      } else {
+        exEl.classList.add('hidden');
+      }
+
+      document.getElementById('fc-prev').disabled = state.fcIndex === 0;
+      document.getElementById('fc-next').textContent = state.fcIndex === cat.words.length - 1 ? 'Selesai 🎉' : 'Berikutnya →';
+
+      const card = document.getElementById('fc-card');
+      card.classList.remove('card-pop');
+      void card.offsetWidth;
+      card.classList.add('card-pop');
+
+      if (state.autoPlay) {
+        setTimeout(() => speakText(word.en, 'en-US', 0.9), 200);
+      }
+    }
+
+    /* =====================================================================
+       MODE 2 & 3: QUIZ (Listen & Translate 2 Arah)
+       ===================================================================== */
+    function startQuiz(mode) {
+      const cat = getCurrentCategory();
+      state.mode = mode;
+      state.lastResultMode = mode;
+      const totalQ = Math.min(6, cat.words.length);
+      const chosen = shuffle(cat.words).slice(0, totalQ);
+
+      state.quizQuestions = chosen.map((target, idx) => {
+        const others = shuffle(cat.words.filter(w => w.en !== target.en)).slice(0, 3);
+        const options = shuffle([target, ...others]);
+        // Alternate EN <-> ID in translate mode
+        const direction = mode === 'listen' ? 'listen' : (idx % 2 === 0 ? 'id2en' : 'en2id');
+        return { target, options, direction };
+      });
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizLocked = false;
+      showView('view-quiz');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizQuestions[state.quizIndex];
+      const total = state.quizQuestions.length;
+      state.quizLocked = false;
+
+      document.getElementById('quiz-tag').textContent = `Soal ${state.quizIndex + 1} / ${total}`;
+      document.getElementById('quiz-score-badge').textContent = `⭐ ${state.quizScore}`;
+      document.getElementById('quiz-progress').style.width = `${Math.round((state.quizIndex / total) * 100)}%`;
+      document.getElementById('quiz-feedback').textContent = '';
+
+      const wordBox = document.getElementById('quiz-word-box');
+      const promptEl = document.getElementById('quiz-prompt');
+
+      if (q.direction === 'listen') {
+        promptEl.textContent = 'Dengarkan & pilih gambar yang tepat!';
+        wordBox.classList.add('hidden');
+        setTimeout(() => speakText(q.target.en, 'en-US', 0.85), 250);
+      } else if (q.direction === 'id2en') {
+        promptEl.textContent = 'Mana gambar yang artinya:';
+        wordBox.textContent = `"${q.target.id}"`;
+        wordBox.classList.remove('hidden');
+        setTimeout(() => speakText(`Mana gambar untuk ${q.target.id}?`, 'id-ID', 0.95), 250);
+      } else {
+        promptEl.textContent = 'Find the picture for:';
+        wordBox.textContent = `"${q.target.en}"`;
+        wordBox.classList.remove('hidden');
+        setTimeout(() => speakText(q.target.en, 'en-US', 0.85), 250);
+      }
+
+      const optsEl = document.getElementById('quiz-options');
+      optsEl.innerHTML = q.options.map((opt, idx) => `
+        <button data-idx="${idx}" class="quiz-opt btn-bouncy bg-sky-50/50 hover:bg-sky-50 rounded-3xl p-4 sm:p-5 border-2 border-slate-200 hover:border-sky-400 flex flex-col items-center justify-center gap-2 min-h-[140px] sm:min-h-[160px] svg-visual">
+          ${renderVisualHTML(opt.visual, 'w-20 h-20 sm:w-24 sm:h-24')}
+          ${q.direction === 'id2en' ? `<span class="font-display font-bold text-slate-600 text-sm sm:text-base">${opt.en}</span>` : ''}
+        </button>
+      `).join('');
+
+      optsEl.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAnswer(Number(btn.dataset.idx), btn));
+      });
+    }
+
+    function handleQuizAnswer(idx, btn) {
+      if (state.quizLocked) return;
+      const q = state.quizQuestions[state.quizIndex];
+      const picked = q.options[idx];
+      const feedback = document.getElementById('quiz-feedback');
+
+      if (picked.en === q.target.en) {
+        state.quizLocked = true;
+        state.quizScore++;
+        sfxCorrect();
+        btn.classList.remove('border-slate-200', 'bg-sky-50/50');
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        feedback.innerHTML = `<span class="text-emerald-600">🎉 Benar! ${q.target.en} = ${q.target.id}</span>`;
+        document.getElementById('quiz-score-badge').textContent = `⭐ ${state.quizScore}`;
+        speakText(q.target.en, 'en-US', 0.9);
+        fireConfetti(true);
+
+        setTimeout(() => {
+          state.quizIndex++;
+          if (state.quizIndex >= state.quizQuestions.length) {
+            finishRound(state.quizScore, state.quizQuestions.length);
+          } else {
+            renderQuizQuestion();
+          }
+        }, 1250);
+      } else {
+        sfxWrong();
+        btn.classList.remove('border-slate-200');
+        btn.classList.add('border-rose-400', 'bg-rose-50', 'shake');
+        feedback.innerHTML = `<span class="text-rose-500">Coba lagi ya! 💪</span>`;
+        setTimeout(() => {
+          btn.classList.remove('shake');
+        }, 400);
+      }
+    }
+
+    /* =====================================================================
+       MODE 4: SUSUN HURUF (SPELLING)
+       ===================================================================== */
+    function startSpell() {
+      const cat = getCurrentCategory();
+      state.mode = 'spell';
+      state.lastResultMode = 'spell';
+      const valid = cat.words.filter(w => /^[A-Za-z ]+$/.test(w.en) && w.en.replace(/ /g, '').length <= 10);
+      const pool = valid.length ? valid : cat.words;
+      const total = Math.min(5, pool.length);
+      state.spellWords = shuffle(pool).slice(0, total);
+      state.spellIndex = 0;
+      state.spellScore = 0;
+      showView('view-spell');
+      setupSpellWord();
+    }
+
+    function setupSpellWord() {
+      const word = state.spellWords[state.spellIndex];
+      const letters = word.en.toUpperCase().replace(/[^A-Z]/g, '').split('');
+      state.spellSelected = [];
+      state.spellBank = shuffle(letters.map(ch => ({ char: ch, used: false })));
+      state.spellLocked = false;
+
+      document.getElementById('spell-tag').textContent = `Susun Huruf ${state.spellIndex + 1} / ${state.spellWords.length}`;
+      document.getElementById('spell-score-badge').textContent = `⭐ ${state.spellScore}`;
+      document.getElementById('spell-progress').style.width = `${Math.round((state.spellIndex / state.spellWords.length) * 100)}%`;
+      document.getElementById('spell-visual').innerHTML = renderVisualHTML(word.visual, 'w-24 h-24 sm:w-28 sm:h-28');
+      document.getElementById('spell-hint-id').textContent = word.id;
+      document.getElementById('spell-feedback').textContent = '';
+
+      setTimeout(() => speakText(word.en, 'en-US', 0.8), 250);
+      renderSpellTiles();
+    }
+
+    function renderSpellTiles() {
+      const word = state.spellWords[state.spellIndex];
+      const target = word.en.toUpperCase().replace(/[^A-Z]/g, '');
+
+      const slotsEl = document.getElementById('spell-slots');
+      slotsEl.innerHTML = target.split('').map((_, i) => {
+        const sel = state.spellSelected[i];
+        return `
+          <div class="tile-btn rounded-2xl border-2 flex items-center justify-center font-display font-bold text-2xl transition-all ${
+            sel
+              ? 'bg-violet-500 border-violet-600 text-white shadow-sm'
+              : 'bg-slate-50 border-dashed border-slate-300 text-slate-300'
+          }">
+            ${sel ? sel.char : '_'}
+          </div>
+        `;
+      }).join('');
+
+      const bankEl = document.getElementById('spell-bank');
+      bankEl.innerHTML = state.spellBank.map((item, idx) => `
+        <button data-bidx="${idx}" ${item.used ? 'disabled' : ''} class="tile-btn btn-bouncy rounded-2xl border-2 font-display font-bold text-2xl shadow-sm ${
+          item.used
+            ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-40 cursor-not-allowed'
+            : 'bg-white border-violet-200 hover:border-violet-500 text-slate-800'
+        }">
+          ${item.char}
+        </button>
+      `).join('');
+
+      bankEl.querySelectorAll('button:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', () => pickSpellLetter(Number(btn.dataset.bidx)));
+      });
+    }
+
+    function pickSpellLetter(bankIdx) {
+      if (state.spellLocked) return;
+      const word = state.spellWords[state.spellIndex];
+      const target = word.en.toUpperCase().replace(/[^A-Z]/g, '');
+      const item = state.spellBank[bankIdx];
+      if (!item || item.used) return;
+
+      sfxTap();
+      item.used = true;
+      state.spellSelected.push({ char: item.char, bankIdx });
+      speakText(item.char.toLowerCase(), 'en-US', 0.9);
+      renderSpellTiles();
+
+      if (state.spellSelected.length === target.length) {
+        const built = state.spellSelected.map(x => x.char).join('');
+        const fb = document.getElementById('spell-feedback');
+        if (built === target) {
+          state.spellLocked = true;
+          state.spellScore++;
+          sfxCorrect();
+          fireConfetti(true);
+          document.getElementById('spell-score-badge').textContent = `⭐ ${state.spellScore}`;
+          fb.innerHTML = `<span class="text-emerald-600">🎉 Hebat! "${word.en}"</span>`;
+          setTimeout(() => speakText(word.en, 'en-US', 0.9), 250);
+          setTimeout(() => {
+            state.spellIndex++;
+            if (state.spellIndex >= state.spellWords.length) {
+              finishRound(state.spellScore, state.spellWords.length);
+            } else {
+              setupSpellWord();
+            }
+          }, 1400);
+        } else {
+          sfxWrong();
+          fb.innerHTML = `<span class="text-rose-500">Belum tepat, coba susun lagi ya!</span>`;
+          const slotsEl = document.getElementById('spell-slots');
+          slotsEl.classList.add('shake');
+          setTimeout(() => {
+            slotsEl.classList.remove('shake');
+            state.spellSelected = [];
+            state.spellBank.forEach(b => b.used = false);
+            renderSpellTiles();
+          }, 650);
+        }
+      }
+    }
+
+    function giveSpellClue() {
+      if (state.spellLocked) return;
+      const word = state.spellWords[state.spellIndex];
+      const target = word.en.toUpperCase().replace(/[^A-Z]/g, '');
+      const nextPos = state.spellSelected.length;
+      if (nextPos >= target.length) return;
+      const neededChar = target[nextPos];
+      // Check if current prefix is wrong; if so, reset first
+      const curPrefix = state.spellSelected.map(s => s.char).join('');
+      if (!target.startsWith(curPrefix)) {
+        state.spellSelected = [];
+        state.spellBank.forEach(b => b.used = false);
+        giveSpellClue();
+        return;
+      }
+      const matchIdx = state.spellBank.findIndex(b => !b.used && b.char === neededChar);
+      if (matchIdx !== -1) pickSpellLetter(matchIdx);
+    }
+
+    /* =====================================================================
+       ROUND RESULT
+       ===================================================================== */
+    function finishRound(score, total) {
+      const ratio = total > 0 ? score / total : 0;
+      const earned = ratio >= 0.9 ? 3 : (ratio >= 0.6 ? 2 : 1);
+      const prev = state.stars[state.categoryId] || 0;
+      if (earned > prev) {
+        state.stars[state.categoryId] = earned;
+        saveProgress();
+      }
+      updateStarDisplays();
+      sfxWin();
+      fireConfetti(false);
+
+      document.getElementById('res-trophy').textContent = earned === 3 ? '🏆' : (earned === 2 ? '🎉' : '🌟');
+      document.getElementById('res-title').textContent = earned === 3 ? 'Luar Biasa!' : (earned === 2 ? 'Hebat Sekali!' : 'Kerja Bagus!');
+      document.getElementById('res-stars').innerHTML = [1, 2, 3].map(n => n <= earned ? '⭐' : '<span class="opacity-25">⭐</span>').join('');
+      document.getElementById('res-summary').textContent = `Kamu benar ${score} dari ${total} soal!`;
+
+      showView('view-result');
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    function bindEvents() {
+      document.getElementById('btn-home').addEventListener('click', () => { sfxTap(); renderHome(); showView('view-home'); });
+      document.getElementById('btn-back-home').addEventListener('click', () => { sfxTap(); renderHome(); showView('view-home'); });
+      document.querySelectorAll('.btn-back-modes').forEach(b => {
+        b.addEventListener('click', () => { sfxTap(); openModeSelect(); });
+      });
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        state.muted = !state.muted;
+        document.getElementById('mute-icon').textContent = state.muted ? '🔇' : '🔊';
+        saveProgress();
+        showToast(state.muted ? 'Suara efek dimatikan' : 'Suara efek dinyalakan');
+      });
+
+      // Guide Modal
+      const modal = document.getElementById('modal-guide');
+      const confirmBar = document.getElementById('reset-confirm-bar');
+      document.getElementById('btn-guide').addEventListener('click', () => { sfxTap(); confirmBar.classList.add('hidden'); modal.classList.remove('hidden'); });
+      document.getElementById('btn-close-guide').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-ok-guide').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      document.getElementById('btn-reset-progress').addEventListener('click', () => confirmBar.classList.remove('hidden'));
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => confirmBar.classList.add('hidden'));
+      document.getElementById('btn-reset-yes').addEventListener('click', () => {
+        state.stars = {};
+        saveProgress();
+        updateStarDisplays();
+        renderHome();
+        confirmBar.classList.add('hidden');
+        modal.classList.add('hidden');
+        showToast('Semua bintang telah direset.');
+      });
+
+      // Mode buttons
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+          sfxTap();
+          const m = card.dataset.mode;
+          if (m === 'flashcard') startFlashcard();
+          else if (m === 'listen') startQuiz('listen');
+          else if (m === 'translate') startQuiz('translate');
+          else if (m === 'spell') startSpell();
+        });
+      });
+
+      // Flashcard controls
+      document.getElementById('fc-autoplay').addEventListener('click', (e) => {
+        state.autoPlay = !state.autoPlay;
+        e.currentTarget.textContent = `Auto: ${state.autoPlay ? 'ON' : 'OFF'}`;
+      });
+      document.getElementById('fc-speak-en').addEventListener('click', () => {
+        const w = getCurrentCategory().words[state.fcIndex];
+        speakText(w.en, 'en-US', 0.9);
+      });
+      document.getElementById('fc-speak-slow').addEventListener('click', () => {
+        const w = getCurrentCategory().words[state.fcIndex];
+        speakText(w.en, 'en-US', 0.65);
+      });
+      document.getElementById('fc-speak-id').addEventListener('click', () => {
+        const w = getCurrentCategory().words[state.fcIndex];
+        speakText(w.id, 'id-ID', 0.95);
+      });
+      document.getElementById('fc-prev').addEventListener('click', () => {
+        if (state.fcIndex > 0) { sfxTap(); state.fcIndex--; renderFlashcard(); }
+      });
+      document.getElementById('fc-next').addEventListener('click', () => {
+        const cat = getCurrentCategory();
+        if (state.fcIndex < cat.words.length - 1) {
+          sfxTap();
+          state.fcIndex++;
+          renderFlashcard();
+        } else {
+          if ((state.stars[cat.id] || 0) < 1) {
+            state.stars[cat.id] = 1;
+            saveProgress();
+          }
+          sfxWin();
+          fireConfetti(true);
+          showToast('Keren! Kamu selesai membaca semua kartu 🌟');
+          openModeSelect();
+        }
+      });
+
+      // Quiz speech buttons
+      document.getElementById('quiz-replay').addEventListener('click', () => {
+        const q = state.quizQuestions[state.quizIndex];
+        if (!q) return;
+        if (q.direction === 'id2en') speakText(q.target.id, 'id-ID', 0.95);
+        else speakText(q.target.en, 'en-US', 0.9);
+      });
+      document.getElementById('quiz-slow').addEventListener('click', () => {
+        const q = state.quizQuestions[state.quizIndex];
+        if (!q) return;
+        if (q.direction === 'id2en') speakText(q.target.id, 'id-ID', 0.7);
+        else speakText(q.target.en, 'en-US', 0.62);
+      });
+
+      // Spelling controls
+      document.getElementById('spell-speak').addEventListener('click', () => {
+        const w = state.spellWords[state.spellIndex];
+        if (w) speakText(w.en, 'en-US', 0.85);
+      });
+      document.getElementById('spell-slow').addEventListener('click', () => {
+        const w = state.spellWords[state.spellIndex];
+        if (w) speakText(w.en, 'en-US', 0.6);
+      });
+      document.getElementById('spell-clue').addEventListener('click', giveSpellClue);
+      document.getElementById('spell-clear').addEventListener('click', () => {
+        if (state.spellLocked) return;
+        sfxTap();
+        state.spellSelected = [];
+        state.spellBank.forEach(b => b.used = false);
+        renderSpellTiles();
+      });
+      document.getElementById('spell-backspace').addEventListener('click', () => {
+        if (state.spellLocked || !state.spellSelected.length) return;
+        sfxTap();
+        const last = state.spellSelected.pop();
+        if (state.spellBank[last.bankIdx]) state.spellBank[last.bankIdx].used = false;
+        renderSpellTiles();
+      });
+
+      // Result controls
+      document.getElementById('res-retry').addEventListener('click', () => {
+        sfxTap();
+        if (state.lastResultMode === 'spell') startSpell();
+        else startQuiz(state.lastResultMode || 'listen');
+      });
+      document.getElementById('res-home').addEventListener('click', () => {
+        sfxTap();
+        renderHome();
+        showView('view-home');
+      });
+    }
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      document.getElementById('mute-icon').textContent = state.muted ? '🔇' : '🔊';
+      document.getElementById('hero-mascot').innerHTML = renderVisualHTML({ emoji: '🦉' }, 'w-16 h-16 sm:w-20 sm:h-20');
+      bindEvents();
+      renderHome();
+    });
+  </script>
+</body>
+</html>
