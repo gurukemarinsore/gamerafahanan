@@ -2970,7 +2970,7 @@ function question(){
  if(!m){
  view(panel(heading+art(w)+'<h1>'+w.en+'</h1><small>Dibaca sekitar '+w.tip+'</small><h2>'+w.id+'</h2>'+
  (state.grade?'<p>'+w.ex+' '+play(w.ex)+'<br>'+w.tr+'</p>':'')+
- row(btn('🔊 Inggris','speakText(target().en)')+btn('🐢 Pelan','slow()')+btn('🔊 Indonesia','speakText(target().id,"id-ID")'))+
+ row(btn('🔊 Inggris','speakText(target().en)')+btn('🐢 Pelan','slow()')+btn('🔊 Indonesia','speakText(target().id,\'id-ID\')'))+
  row((s.index?btn('← Sebelumnya','advance(-1)'):'')+btn(s.index+1<s.order.length?'Berikutnya →':s.guided?'Mulai latihan →':'Selesai','advance()','primary'))))
  if(state.auto)timer=setTimeout(()=>speakText(w.en),200)
  return
