@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FunEnglish Kids v1.2.1 — Rafa &amp; Hanan</title>
+  <title>FunEnglish Kids v1.2.2 — Rafa &amp; Hanan</title>
   <style id="offline-fonts">
 @font-face {
   font-family: 'Fredoka';
@@ -709,19 +709,19 @@
 <body>
 <section id="boot" role="status">
   <div class="panel">
-    <span class="badge">FunEnglish Kids · Rafa &amp; Hanan · v1.2.1</span>
-    <h2 id="phase">Menyiapkan permainan v1.2.1</h2>
+    <span class="badge">FunEnglish Kids · Rafa &amp; Hanan · v1.2.2</span>
+    <h2 id="phase">Menyiapkan permainan</h2>
     <progress id="meter" max="100" value="0"></progress>
-    <p id="detail">Memeriksa aset v1.2.1 di perangkat…</p>
-    <button id="retry" class="primary" hidden onclick="location.reload()">Coba lagi</button>
+    <p id="detail">0% · Memeriksa aset…</p>
+    <button id="retry" class="primary" hidden onclick="retryBoot()">Coba lagi</button>
   </div>
 </section>
 <header inert><nav>
   <button class="brand" onclick="home()" aria-label="Beranda">
     <i>E</i>
     <span class="brand-text">
-      <span class="brand-title">FunEnglish <em>Kids</em> <b class="ver-badge">v1.2.1</b></span>
-      <small class="brand-sub">Rafa &amp; Hanan <b class="ver-badge-sub">· v1.2.1</b></small>
+      <span class="brand-title">FunEnglish <em>Kids</em> <b class="ver-badge">v1.2.2</b></span>
+      <small class="brand-sub">Rafa &amp; Hanan <b class="ver-badge-sub">· v1.2.2</b></small>
     </span>
   </button>
   <button id="stars" onclick="progressView()" title="Progres belajar"></button>
@@ -4326,132 +4326,194 @@ function sfxWrong(){playTone(260,0.16,'triangle',0,0.11);playTone(210,0.2,'trian
 function sfxWin(){playTone(523.25,0.12,'sine',0,0.12);playTone(659.25,0.12,'sine',0.1,0.12);playTone(783.99,0.12,'sine',0.2,0.12);playTone(1046.5,0.35,'sine',0.3,0.15)}
 </script>
 <script>
-const APP_VERSION='v1.2.1'
+const APP_VERSION='v1.2.2'
 const pictures=Object.create(null)
-let assetsMeta={version:'v1.2.1',total:360,updated:'2027-01-02'},audioPack={},audioMeta={version:'v1.2.1',total:0,unique:0},audioUrls={},activeAudio=null
+let assetsMeta={version:'v1.2.2',total:360,updated:'2027-01-02'},audioPack={},audioMeta={version:'v1.2.2',total:0,unique:0},audioUrls={},activeAudio=null
 </script>
 <script>
+let _bootImgPack=null,_bootAudPack=null,_bootRunning=false
+function retryBoot(){
+ if(_bootRunning)return
+ $('retry').hidden=true
+ bootGame()
+}
 async function bootGame(){
- const phase=$('phase'),meter=$('meter'),detail=$('detail')
- const asset='funenglishassets/gambar-v1.2.1.js', audioAsset='funenglishassets/suara-v1.2.1.js', cacheName='funenglish-kids-v1.2.1:'+location.pathname
+ if(_bootRunning)return
+ _bootRunning=true
+ const phase=$('phase'),meter=$('meter'),detail=$('detail'),retryBtn=$('retry')
+ retryBtn.hidden=true
+ const imgAsset='funenglishassets/gambar-v1.2.2.js'
+ const audAsset='funenglishassets/suara-v1.2.2.js'
+ const cacheName='funenglish-kids-v1.2.2:'+location.pathname
  const file=location.protocol==='file:'
  const base=new URL('FunEnglish.html',location.href).href
- let cache,stored=false
- function update(n,t){meter.value=n;detail.textContent=t}
+ const IMG_EST=9461179, AUD_EST=15251232
+ let imgTotal=IMG_EST, audTotal=AUD_EST, imgLoaded=0, audLoaded=0, maxPct=0
+ let cache=null, fromNetwork=false
+ function fmtMB(b){return (b/1e6).toFixed(1).replace('.',',')}
+ function setProgress(pct,text){
+  const clamped=Math.max(maxPct,Math.min(100,pct))
+  maxPct=clamped
+  meter.value=clamped
+  detail.textContent=text
+ }
+ function updateTransfer(statusPrefix){
+  const tot=imgTotal+audTotal
+  const loaded=Math.min(tot,imgLoaded+audLoaded)
+  const pct=Math.min(90,90*loaded/Math.max(1,tot))
+  const shownPct=Math.round(Math.max(maxPct,pct))
+  if(statusPrefix){
+   setProgress(pct,statusPrefix+' · '+shownPct+'%')
+  }else if(fromNetwork){
+   setProgress(pct,shownPct+'% · '+fmtMB(loaded)+' MB / '+fmtMB(tot)+' MB')
+  }else{
+   setProgress(pct,shownPct+'% · Memuat aset tersimpan…')
+  }
+ }
  async function prepareOffline(){
   if(!cache||!navigator.serviceWorker)return false
   try{
    const reg=await navigator.serviceWorker.register('./funenglish-sw.js',{scope:'./FunEnglish.html',updateViaCache:'none'})
+   if(reg.update)reg.update().catch(()=>{})
    const worker=reg.installing||reg.waiting||reg.active
-   if(worker&&worker.state!=='activated')await new Promise(resolve=>worker.addEventListener('statechange',()=>{if(['activated','redundant'].includes(worker.state))resolve()}))
-   if(!reg.active)return false
-   if(!await cache.match(base)){
-    const response=await fetch(base,{cache:'no-cache'})
-    if(!response.ok||!(await response.clone().text()).includes('funenglishassets/gambar-v1.2.1.js'))return false
-    await cache.put(base,response)
+   if(worker&&worker.state!=='activated'){
+    await new Promise(resolve=>worker.addEventListener('statechange',()=>{if(['activated','redundant'].includes(worker.state))resolve()}))
    }
+   if(!reg.active)return false
+   const response=await fetch(base,{cache:'no-cache'})
+   if(!response.ok)return false
+   const text=await response.clone().text()
+   if(!text.includes('funenglishassets/gambar-v1.2.2.js'))return false
+   await cache.put(base,response)
+   const keys=await caches.keys()
+   await Promise.all(keys.filter(k=>k.startsWith('funenglish-kids-')&&k!==cacheName).map(k=>caches.delete(k).catch(()=>{})))
    return true
   }catch{return false}
  }
- async function getPack(){
-  if(file){
-   phase.textContent='Memuat aset '+APP_VERSION+' dari perangkat'
-   update(0,'Membuka paket gambar '+APP_VERSION+'…')
-   const script=document.createElement('script')
-   script.src=asset
-   try{
-    await new Promise((resolve,reject)=>{
-     script.onload=resolve
-     script.onerror=reject
-     document.head.append(script)
-    })
-    if(!window.funEnglishImages)throw Error('Paket gambar tidak tersedia')
-    return window.funEnglishImages
-   }finally{
-    script.remove()
-    delete window.funEnglishImages
-   }
-  }
-  try{cache=await caches.open(cacheName)}catch{}
-  const cached=await cache?.match(asset).catch(()=>undefined)
-  phase.textContent=cached?'Membuka aset tersimpan '+APP_VERSION:'Mengunduh aset '+APP_VERSION
-  const ctrl=new AbortController()
-  const timeout=setTimeout(()=>ctrl.abort(),60000)
+ async function loadLocalScript(src,globalKey){
+  const script=document.createElement('script')
+  script.src=src
   try{
-   const response=cached||await fetch(asset,{signal:ctrl.signal})
-   if(!response.ok)throw Error()
-   const total=Number(response.headers.get('Content-Length')),reader=response.body?.getReader()
-   let source=''
-   if(reader){
-    const decoder=new TextDecoder()
-    while(true){
-     const {done,value}=await reader.read()
-     if(done)break
-     source+=decoder.decode(value,{stream:true})
-     const bytes=source.length
-     update(Math.min(80,80*bytes/(total||9461177)),(bytes/1e6).toFixed(1)+' MB · Aset '+APP_VERSION)
-    }
-    source+=decoder.decode()
-   }else source=await response.text()
-   const prefix='window.funEnglishImages='
-   if(!source.startsWith(prefix))throw Error('Format aset tidak sesuai')
-   const pack=JSON.parse(source.slice(prefix.length))
-   if(cache){
-    try{if(!cached)await cache.put(asset,new Response(source));stored=true}catch{}
-   }
-   return pack
-  }finally{clearTimeout(timeout)}
+   await new Promise((resolve,reject)=>{
+    script.onload=resolve
+    script.onerror=()=>reject(Error('local_load_fail'))
+    document.head.append(script)
+   })
+   const data=window[globalKey]
+   if(!data||typeof data!=='object')throw Error('local_data_invalid')
+   return data
+  }finally{
+   script.remove()
+   delete window[globalKey]
+  }
  }
- async function getAudioPack(){
+ async function fetchPart(url,prefix,estBytes,isAudio,timeoutMs){
   if(file){
-   phase.textContent='Memuat suara AI '+APP_VERSION+' dari perangkat'
-   update(82,'Membuka paket suara AI '+APP_VERSION+'…')
-   const script=document.createElement('script')
-   script.src=audioAsset
-   try{
-    await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.append(script)})
-    return window.funEnglishAudio||null
-   }catch{return null}
-   finally{script.remove();delete window.funEnglishAudio}
+   const data=await loadLocalScript(url,isAudio?'funEnglishAudio':'funEnglishImages')
+   if(isAudio)audLoaded=audTotal; else imgLoaded=imgTotal
+   updateTransfer()
+   return data
   }
-  const cached=await cache?.match(audioAsset).catch(()=>undefined)
-  phase.textContent=cached?'Membuka suara AI tersimpan '+APP_VERSION:'Mengunduh suara AI '+APP_VERSION
-  const ctrl=new AbortController()
-  const timeout=setTimeout(()=>ctrl.abort(),90000)
-  try{
-   const response=cached||await fetch(audioAsset,{signal:ctrl.signal})
-   if(!response.ok)return null
-   const total=Number(response.headers.get('Content-Length')),reader=response.body?.getReader()
-   let source=''
-   if(reader){
-    const decoder=new TextDecoder()
-    while(true){
-     const {done,value}=await reader.read()
-     if(done)break
-     source+=decoder.decode(value,{stream:true})
-     const bytes=source.length
-     update(50+Math.min(40,40*bytes/(total||15500000)),(bytes/1e6).toFixed(1)+' MB · Suara AI '+APP_VERSION)
+  const cached=await cache?.match(url).catch(()=>undefined)
+  if(cached){
+   const text=await cached.text()
+   if(text.startsWith(prefix)){
+    try{
+     const parsed=JSON.parse(text.slice(prefix.length))
+     const len=text.length||estBytes
+     if(isAudio){audTotal=len;audLoaded=len}else{imgTotal=len;imgLoaded=len}
+     updateTransfer()
+     return parsed
+    }catch{
+     if(cache)await cache.delete(url).catch(()=>{})
     }
-    source+=decoder.decode()
-   }else source=await response.text()
-   const prefix='window.funEnglishAudio='
-   if(!source.startsWith(prefix))return null
-   const apack=JSON.parse(source.slice(prefix.length))
-   if(cache&&!cached){try{await cache.put(audioAsset,new Response(source))}catch{}}
-   return apack
-  }catch{return null}
-  finally{clearTimeout(timeout)}
+   }else if(cache){
+    await cache.delete(url).catch(()=>{})
+   }
+  }
+  fromNetwork=true
+  phase.textContent='Menyiapkan permainan'
+  const MAX_TRIES=3
+  for(let attempt=1;attempt<=MAX_TRIES;attempt++){
+   const ctrl=new AbortController()
+   const timer=setTimeout(()=>ctrl.abort(),timeoutMs)
+   try{
+    if(attempt>1){
+     updateTransfer('Menyambungkan ulang…')
+     await new Promise(r=>setTimeout(r,1500))
+    }
+    const resp=await fetch(url,{signal:ctrl.signal,cache:'no-cache'})
+    if(!resp.ok)throw Error('http_'+resp.status)
+    const cl=Number(resp.headers.get('Content-Length'))
+    if(cl>0){if(isAudio)audTotal=cl; else imgTotal=cl}
+    const reader=resp.body?.getReader()
+    let source=''
+    if(reader){
+     const decoder=new TextDecoder()
+     let partBytes=0
+     while(true){
+      const {done,value}=await reader.read()
+      if(done)break
+      partBytes+=value.byteLength
+      source+=decoder.decode(value,{stream:true})
+      if(isAudio)audLoaded=Math.min(audTotal,partBytes); else imgLoaded=Math.min(imgTotal,partBytes)
+      updateTransfer()
+     }
+     source+=decoder.decode()
+    }else{
+     source=await resp.text()
+     if(isAudio)audLoaded=audTotal; else imgLoaded=imgTotal
+     updateTransfer()
+    }
+    if(!source.startsWith(prefix))throw Error('bad_prefix')
+    const parsed=JSON.parse(source.slice(prefix.length))
+    if(isAudio){
+     if(Object.keys(parsed).length<1300)throw Error('incomplete_audio')
+    }else{
+     if(Object.keys(parsed).length<350)throw Error('incomplete_images')
+    }
+    if(isAudio)audLoaded=audTotal; else imgLoaded=imgTotal
+    updateTransfer()
+    if(cache){
+     try{await cache.put(url,new Response(source,{headers:{'Content-Type':'application/javascript; charset=utf-8'}}))}catch{}
+    }
+    return parsed
+   }catch(err){
+    if(attempt===MAX_TRIES)throw err
+   }finally{clearTimeout(timer)}
+  }
  }
  try{
-  const pack=await getPack()
-  if(pack.__meta){assetsMeta=pack.__meta;delete pack.__meta}
-  const apack=await getAudioPack()
-  if(apack){
-   if(apack.__meta){audioMeta=apack.__meta;delete apack.__meta}
-   audioPack=apack
+  if(!file){
+   try{cache=await caches.open(cacheName)}catch{}
+   const [cImg,cAud]=await Promise.all([
+    cache?.match(imgAsset).catch(()=>undefined),
+    cache?.match(audAsset).catch(()=>undefined)
+   ])
+   const allCached=!!(cImg&&cAud)
+   phase.textContent=allCached?'Membuka permainan':'Menyiapkan permainan'
+   fromNetwork=!allCached
+   updateTransfer()
+  }else{
+   phase.textContent='Membuka permainan'
+   setProgress(5,'5% · Memuat aset tersimpan…')
   }
+  if(!_bootImgPack){
+   _bootImgPack=await fetchPart(imgAsset,'window.funEnglishImages=',IMG_EST,false,60000)
+  }else{
+   imgLoaded=imgTotal;updateTransfer()
+  }
+  if(!_bootAudPack){
+   _bootAudPack=await fetchPart(audAsset,'window.funEnglishAudio=',AUD_EST,true,90000)
+  }else{
+   audLoaded=audTotal;updateTransfer()
+  }
+  if(!_bootImgPack||!_bootAudPack)throw Error('assets_incomplete')
+  const pack=_bootImgPack, apack=_bootAudPack
+  if(pack.__meta){assetsMeta=pack.__meta;delete pack.__meta}
+  if(apack.__meta){audioMeta=apack.__meta;delete apack.__meta}
+  audioPack=apack
   const offline=Promise.race([prepareOffline(),new Promise(r=>setTimeout(()=>r(false),6000))])
-  phase.textContent='Menyiapkan gambar '+assetsMeta.version
   const words=categories.flatMap(c=>c.words)
   const extraKeys=[
    ...[1,2,3].map(i=>'assets/covers/'+i+'.webp'),
@@ -4463,7 +4525,9 @@ async function bootGame(){
   ]
   const keys=[...words.map(w=>w.visual.src),...extraKeys]
   for(let i=0;i<keys.length;i++){
-   const name=keys[i],data=atob(pack[name])
+   const name=keys[i],raw=pack[name]
+   if(!raw)throw Error('missing_img_'+name)
+   const data=atob(raw)
    const bytes=new Uint8Array(data.length)
    for(let j=0;j<data.length;j++)bytes[j]=data.charCodeAt(j)
    const url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}))
@@ -4471,19 +4535,20 @@ async function bootGame(){
    await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url})
    pictures[name]=url
    delete pack[name]
-   update(file?99*(i+1)/keys.length:80+19*(i+1)/keys.length,(i+1)+' / '+keys.length+' gambar ('+assetsMeta.version+')')
+   const pct=90+9*(i+1)/keys.length
+   setProgress(pct,Math.round(pct)+'% · Menyiapkan permainan…')
   }
   for(const w of words)w.visual.src=pictures[w.visual.src]
-  const ready=await offline
-  update(100,'Semua aset '+assetsMeta.version+' siap!')
+  await offline
+  setProgress(100,'100% · Siap dimainkan!')
+  _bootImgPack=null;_bootAudPack=null;_bootRunning=false
   $('boot').remove();document.querySelector('header').removeAttribute('inert')
   initChrome();syncFull();applyBg();home()
-  if(!file&&(!ready||!stored))showToast('Game siap. Penyimpanan offline belum tersedia.')
  }catch{
-  if(cache)await cache.delete(asset).catch(()=>{})
-  phase.textContent='Gambar belum lengkap'
-  detail.textContent=file?'Ekstrak seluruh ZIP dan pastikan funenglishassets/gambar-v1.2.1.js tersedia di samping FunEnglish.html.':'Periksa koneksi internet dan coba lagi.'
-  $('retry').hidden=false
+  _bootRunning=false
+  phase.textContent='Unduhan aset belum selesai'
+  detail.textContent=file?'Pastikan seluruh isi ZIP sudah diekstrak lengkap, lalu ketuk Coba lagi.':'Periksa koneksi internet lalu ketuk Coba lagi.'
+  retryBtn.hidden=false
  }
 }
 </script>
