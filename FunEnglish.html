@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FunEnglish Kids — Belajar Bahasa Inggris Anak</title>
+  <title>FunEnglish Kids — Rafa &amp; Hanan</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
     :root {
@@ -31,6 +31,7 @@ nav,main{width:min(100% - 28px,982px);margin:auto}
 nav,.row,.bar,.brand,.tile,.hero,.actions{display:flex;align-items:center;gap:10px}
 nav{height:66px}.brand{padding:0;background:none;border:0;font:700 21px var(--font-display);margin-right:auto;text-align:left;line-height:1}
 .brand i{background:linear-gradient(135deg,#39c6ff,#5658eb);color:white;padding:10px 14px;border-radius:15px;font-style:normal}
+.brand-sub{display:block;font:700 12px var(--font-body);color:#576e89;margin-top:2px;letter-spacing:.2px}
 em{color:#079bdd;font-style:normal}
 button,select{font:800 16px var(--font-body);color:inherit;cursor:pointer;border-radius:17px;border:2px solid #deedf8;background:white;padding:11px 16px;transition:transform .13s,border-color .13s;touch-action:manipulation}
 button:hover:enabled{border-color:#63c4f2;transform:translateY(-1px)}button:active:enabled{transform:scale(.97)}button:disabled{opacity:.47;cursor:default}
@@ -84,13 +85,13 @@ h1{font-size:27px}h2{font-size:21px}.art{max-width:100%}.bar{gap:5px;font-size:1
 </style></head>
 <body>
 <section id="boot" role="status">
- <div class="panel"><span class="badge">FunEnglish Kids</span>
+ <div class="panel"><span class="badge">FunEnglish Kids · Rafa &amp; Hanan</span>
  <h2 id="phase">Menyiapkan permainan</h2>
  <progress id="meter" max="100" value="0"></progress>
  <p id="detail">Memeriksa gambar di perangkat…</p>
  <button id="retry" class="primary" hidden onclick="location.reload()">Coba lagi</button></div>
 </section><header inert><nav>
-<button class="brand" onclick="home()" aria-label="Beranda"><i>E</i><span>FunEnglish <em>Kids</em></span></button>
+<button class="brand" onclick="home()" aria-label="Beranda"><i>E</i><span>FunEnglish <em>Kids</em><small class="brand-sub">Rafa &amp; Hanan</small></span></button>
 <button id="stars" onclick="progressView()" title="Progres belajar"></button>
 <button id="mute" onclick="state.muted=!state.muted;save()" title="Efek suara"></button>
 <button onclick="settings()" title="Pengaturan orang tua" aria-label="Pengaturan orang tua">⚙️</button>
@@ -640,6 +641,266 @@ const categories = [
         },
         "ex": "I see a mosquito.",
         "tr": "Saya melihat nyamuk."
+      },
+      {
+        "en": "Dolphin",
+        "id": "Lumba-lumba",
+        "tip": "dol-fin",
+        "visual": {
+          "src": "assets/animals/dolphin.webp"
+        },
+        "ex": "The dolphin jumps.",
+        "tr": "Lumba-lumba itu melompat."
+      },
+      {
+        "en": "Whale",
+        "id": "Paus",
+        "tip": "weil",
+        "visual": {
+          "src": "assets/animals/whale.webp"
+        },
+        "ex": "The whale is big.",
+        "tr": "Paus itu besar."
+      },
+      {
+        "en": "Shark",
+        "id": "Hiu",
+        "tip": "syark",
+        "visual": {
+          "src": "assets/animals/shark.webp"
+        },
+        "ex": "The shark swims fast.",
+        "tr": "Hiu itu berenang cepat."
+      },
+      {
+        "en": "Octopus",
+        "id": "Gurita",
+        "tip": "ok-to-pus",
+        "visual": {
+          "src": "assets/animals/octopus.webp"
+        },
+        "ex": "The octopus has eight arms.",
+        "tr": "Gurita itu punya delapan lengan."
+      },
+      {
+        "en": "Crab",
+        "id": "Kepiting",
+        "tip": "kreb",
+        "visual": {
+          "src": "assets/animals/crab.webp"
+        },
+        "ex": "The crab walks sideways.",
+        "tr": "Kepiting itu berjalan menyamping."
+      },
+      {
+        "en": "Starfish",
+        "id": "Bintang laut",
+        "tip": "star-fisy",
+        "visual": {
+          "src": "assets/animals/starfish.webp"
+        },
+        "ex": "The starfish is bright.",
+        "tr": "Bintang laut itu cerah."
+      },
+      {
+        "en": "Seahorse",
+        "id": "Kuda laut",
+        "tip": "si-hors",
+        "visual": {
+          "src": "assets/animals/seahorse.webp"
+        },
+        "ex": "The seahorse is small.",
+        "tr": "Kuda laut itu kecil."
+      },
+      {
+        "en": "Jellyfish",
+        "id": "Ubur-ubur",
+        "tip": "je-li-fisy",
+        "visual": {
+          "src": "assets/animals/jellyfish.webp"
+        },
+        "ex": "The jellyfish floats gently.",
+        "tr": "Ubur-ubur itu mengapung lembut."
+      },
+      {
+        "en": "Shrimp",
+        "id": "Udang",
+        "tip": "syrimp",
+        "visual": {
+          "src": "assets/animals/shrimp.webp"
+        },
+        "ex": "The shrimp swims in water.",
+        "tr": "Udang itu berenang di air."
+      },
+      {
+        "en": "Penguin",
+        "id": "Penguin",
+        "tip": "peng-gwin",
+        "visual": {
+          "src": "assets/animals/penguin.webp"
+        },
+        "ex": "The penguin likes snow.",
+        "tr": "Penguin itu suka salju."
+      },
+      {
+        "en": "Owl",
+        "id": "Burung hantu",
+        "tip": "aul",
+        "visual": {
+          "src": "assets/animals/owl.webp"
+        },
+        "ex": "The owl wakes at night.",
+        "tr": "Burung hantu itu bangun di malam hari."
+      },
+      {
+        "en": "Parrot",
+        "id": "Burung beo",
+        "tip": "pe-ret",
+        "visual": {
+          "src": "assets/animals/parrot.webp"
+        },
+        "ex": "The parrot can talk.",
+        "tr": "Burung beo itu bisa bicara."
+      },
+      {
+        "en": "Eagle",
+        "id": "Elang",
+        "tip": "i-gel",
+        "visual": {
+          "src": "assets/animals/eagle.webp"
+        },
+        "ex": "The eagle flies high.",
+        "tr": "Elang itu terbang tinggi."
+      },
+      {
+        "en": "Peacock",
+        "id": "Merak",
+        "tip": "pi-kok",
+        "visual": {
+          "src": "assets/animals/peacock.webp"
+        },
+        "ex": "The peacock has pretty feathers.",
+        "tr": "Merak itu punya bulu indah."
+      },
+      {
+        "en": "Cockatoo",
+        "id": "Kakatua",
+        "tip": "ko-ka-tu",
+        "visual": {
+          "src": "assets/animals/cockatoo.webp"
+        },
+        "ex": "The cockatoo is white.",
+        "tr": "Kakatua itu berwarna putih."
+      },
+      {
+        "en": "Wolf",
+        "id": "Serigala",
+        "tip": "wulf",
+        "visual": {
+          "src": "assets/animals/wolf.webp"
+        },
+        "ex": "The wolf lives in the forest.",
+        "tr": "Serigala itu tinggal di hutan."
+      },
+      {
+        "en": "Fox",
+        "id": "Rubah",
+        "tip": "foks",
+        "visual": {
+          "src": "assets/animals/fox.webp"
+        },
+        "ex": "The fox has a bushy tail.",
+        "tr": "Rubah itu punya ekor lebat."
+      },
+      {
+        "en": "Sheep",
+        "id": "Domba",
+        "tip": "syip",
+        "visual": {
+          "src": "assets/animals/sheep.webp"
+        },
+        "ex": "The sheep has soft wool.",
+        "tr": "Domba itu punya wol lembut."
+      },
+      {
+        "en": "Buffalo",
+        "id": "Kerbau",
+        "tip": "ba-fe-lo",
+        "visual": {
+          "src": "assets/animals/buffalo.webp"
+        },
+        "ex": "The buffalo is strong.",
+        "tr": "Kerbau itu kuat."
+      },
+      {
+        "en": "Mouse",
+        "id": "Tikus kecil",
+        "tip": "maus",
+        "visual": {
+          "src": "assets/animals/mouse.webp"
+        },
+        "ex": "The mouse is tiny.",
+        "tr": "Tikus kecil itu mungil."
+      },
+      {
+        "en": "Squirrel",
+        "id": "Tupai",
+        "tip": "skwi-rel",
+        "visual": {
+          "src": "assets/animals/squirrel.webp"
+        },
+        "ex": "The squirrel climbs a tree.",
+        "tr": "Tupai itu memanjat pohon."
+      },
+      {
+        "en": "Hedgehog",
+        "id": "Landak mini",
+        "tip": "hej-hog",
+        "visual": {
+          "src": "assets/animals/hedgehog.webp"
+        },
+        "ex": "The hedgehog is cute.",
+        "tr": "Landak mini itu lucu."
+      },
+      {
+        "en": "Hippo",
+        "id": "Kuda nil",
+        "tip": "hi-po",
+        "visual": {
+          "src": "assets/animals/hippo.webp"
+        },
+        "ex": "The hippo loves water.",
+        "tr": "Kuda nil itu suka air."
+      },
+      {
+        "en": "Rhino",
+        "id": "Badak",
+        "tip": "rai-no",
+        "visual": {
+          "src": "assets/animals/rhino.webp"
+        },
+        "ex": "The rhino has a horn.",
+        "tr": "Badak itu punya cula."
+      },
+      {
+        "en": "Camel",
+        "id": "Unta",
+        "tip": "ke-mel",
+        "visual": {
+          "src": "assets/animals/camel.webp"
+        },
+        "ex": "The camel walks in the desert.",
+        "tr": "Unta itu berjalan di gurun."
+      },
+      {
+        "en": "Ladybug",
+        "id": "Kepik",
+        "tip": "lei-di-bag",
+        "visual": {
+          "src": "assets/animals/ladybug.webp"
+        },
+        "ex": "The ladybug is red.",
+        "tr": "Kepik itu berwarna merah."
       }
     ]
   },
@@ -848,6 +1109,146 @@ const categories = [
         },
         "ex": "I see a plum.",
         "tr": "Saya melihat prem."
+      },
+      {
+        "en": "Papaya",
+        "id": "Pepaya",
+        "tip": "pe-pa-ya",
+        "visual": {
+          "src": "assets/fruits/papaya.webp"
+        },
+        "ex": "The papaya is sweet.",
+        "tr": "Pepaya itu manis."
+      },
+      {
+        "en": "Guava",
+        "id": "Jambu biji",
+        "tip": "gwa-va",
+        "visual": {
+          "src": "assets/fruits/guava.webp"
+        },
+        "ex": "I drink guava juice.",
+        "tr": "Saya minum jus jambu biji."
+      },
+      {
+        "en": "Dragon Fruit",
+        "id": "Buah naga",
+        "tip": "dre-gen frut",
+        "visual": {
+          "src": "assets/fruits/dragonfruit.webp"
+        },
+        "ex": "Dragon fruit is fresh.",
+        "tr": "Buah naga itu segar."
+      },
+      {
+        "en": "Rambutan",
+        "id": "Rambutan",
+        "tip": "ram-bu-tan",
+        "visual": {
+          "src": "assets/fruits/rambutan.webp"
+        },
+        "ex": "The rambutan is red.",
+        "tr": "Rambutan itu berwarna merah."
+      },
+      {
+        "en": "Durian",
+        "id": "Durian",
+        "tip": "du-ri-en",
+        "visual": {
+          "src": "assets/fruits/durian.webp"
+        },
+        "ex": "The durian is spiky.",
+        "tr": "Durian itu berduri."
+      },
+      {
+        "en": "Mangosteen",
+        "id": "Manggis",
+        "tip": "meng-go-stin",
+        "visual": {
+          "src": "assets/fruits/mangosteen.webp"
+        },
+        "ex": "Mangosteen is purple.",
+        "tr": "Manggis itu berwarna ungu."
+      },
+      {
+        "en": "Jackfruit",
+        "id": "Nangka",
+        "tip": "jek-frut",
+        "visual": {
+          "src": "assets/fruits/jackfruit.webp"
+        },
+        "ex": "Jackfruit is yellow inside.",
+        "tr": "Nangka itu kuning di dalamnya."
+      },
+      {
+        "en": "Lychee",
+        "id": "Leci",
+        "tip": "lai-ci",
+        "visual": {
+          "src": "assets/fruits/lychee.webp"
+        },
+        "ex": "I like sweet lychee.",
+        "tr": "Saya suka leci manis."
+      },
+      {
+        "en": "Passion Fruit",
+        "id": "Markisa",
+        "tip": "pe-syen frut",
+        "visual": {
+          "src": "assets/fruits/passionfruit.webp"
+        },
+        "ex": "Passion fruit tastes tangy.",
+        "tr": "Markisa rasanya segar asam."
+      },
+      {
+        "en": "Starfruit",
+        "id": "Belimbing",
+        "tip": "star-frut",
+        "visual": {
+          "src": "assets/fruits/starfruit.webp"
+        },
+        "ex": "Starfruit looks like a star.",
+        "tr": "Belimbing bentuknya seperti bintang."
+      },
+      {
+        "en": "Pomegranate",
+        "id": "Delima",
+        "tip": "po-mi-gre-net",
+        "visual": {
+          "src": "assets/fruits/pomegranate.webp"
+        },
+        "ex": "Pomegranate has red seeds.",
+        "tr": "Delima punya biji merah."
+      },
+      {
+        "en": "Lime",
+        "id": "Jeruk nipis",
+        "tip": "laim",
+        "visual": {
+          "src": "assets/fruits/lime.webp"
+        },
+        "ex": "The lime is green.",
+        "tr": "Jeruk nipis itu hijau."
+      },
+      {
+        "en": "Soursop",
+        "id": "Sirsak",
+        "tip": "saur-sop",
+        "visual": {
+          "src": "assets/fruits/soursop.webp"
+        },
+        "ex": "Soursop is white inside.",
+        "tr": "Sirsak berwarna putih di dalamnya."
+      },
+      {
+        "en": "Raspberry",
+        "id": "Rasberi",
+        "tip": "rez-be-ri",
+        "visual": {
+          "src": "assets/fruits/raspberry.webp"
+        },
+        "ex": "The raspberry is small.",
+        "tr": "Rasberi itu kecil."
       }
     ]
   },
@@ -1056,6 +1457,106 @@ const categories = [
         },
         "ex": "This is my face.",
         "tr": "Ini wajah saya."
+      },
+      {
+        "en": "Shoulder",
+        "id": "Bahu",
+        "tip": "shol-der",
+        "visual": {
+          "src": "assets/body/shoulder.webp"
+        },
+        "ex": "This is my shoulder.",
+        "tr": "Ini bahu saya."
+      },
+      {
+        "en": "Knee",
+        "id": "Lutut",
+        "tip": "ni",
+        "visual": {
+          "src": "assets/body/knee.webp"
+        },
+        "ex": "I bend my knee.",
+        "tr": "Saya menekuk lutut saya."
+      },
+      {
+        "en": "Toe",
+        "id": "Jari Kaki",
+        "tip": "to",
+        "visual": {
+          "src": "assets/body/toe.webp"
+        },
+        "ex": "I wiggle my toe.",
+        "tr": "Saya menggerakkan jari kaki saya."
+      },
+      {
+        "en": "Neck",
+        "id": "Leher",
+        "tip": "nek",
+        "visual": {
+          "src": "assets/body/neck.webp"
+        },
+        "ex": "This is my neck.",
+        "tr": "Ini leher saya."
+      },
+      {
+        "en": "Stomach",
+        "id": "Perut",
+        "tip": "sta-mak",
+        "visual": {
+          "src": "assets/body/stomach.webp"
+        },
+        "ex": "My stomach is full.",
+        "tr": "Perut saya kenyang."
+      },
+      {
+        "en": "Cheek",
+        "id": "Pipi",
+        "tip": "chik",
+        "visual": {
+          "src": "assets/body/cheek.webp"
+        },
+        "ex": "This is my cheek.",
+        "tr": "Ini pipi saya."
+      },
+      {
+        "en": "Chin",
+        "id": "Dagu",
+        "tip": "chin",
+        "visual": {
+          "src": "assets/body/chin.webp"
+        },
+        "ex": "I touch my chin.",
+        "tr": "Saya menyentuh dagu saya."
+      },
+      {
+        "en": "Forehead",
+        "id": "Dahi",
+        "tip": "for-hed",
+        "visual": {
+          "src": "assets/body/forehead.webp"
+        },
+        "ex": "This is my forehead.",
+        "tr": "Ini dahi saya."
+      },
+      {
+        "en": "Eyebrow",
+        "id": "Alis",
+        "tip": "ai-brau",
+        "visual": {
+          "src": "assets/body/eyebrow.webp"
+        },
+        "ex": "This is my eyebrow.",
+        "tr": "Ini alis saya."
+      },
+      {
+        "en": "Elbow",
+        "id": "Siku",
+        "tip": "el-bo",
+        "visual": {
+          "src": "assets/body/elbow.webp"
+        },
+        "ex": "I bend my elbow.",
+        "tr": "Saya menekuk siku saya."
       }
     ]
   },
@@ -1184,6 +1685,66 @@ const categories = [
         },
         "ex": "They are twins.",
         "tr": "Mereka anak kembar."
+      },
+      {
+        "en": "Uncle",
+        "id": "Paman",
+        "tip": "ang-kel",
+        "visual": {
+          "src": "assets/family/uncle.webp"
+        },
+        "ex": "My uncle is kind.",
+        "tr": "Paman saya baik hati."
+      },
+      {
+        "en": "Aunt",
+        "id": "Bibi",
+        "tip": "ant",
+        "visual": {
+          "src": "assets/family/aunt.webp"
+        },
+        "ex": "My aunt smiles warmly.",
+        "tr": "Bibi saya tersenyum hangat."
+      },
+      {
+        "en": "Cousin",
+        "id": "Sepupu",
+        "tip": "ka-zen",
+        "visual": {
+          "src": "assets/family/cousin.webp"
+        },
+        "ex": "I play with my cousin.",
+        "tr": "Saya bermain dengan sepupu saya."
+      },
+      {
+        "en": "Son",
+        "id": "Anak Laki-laki",
+        "tip": "san",
+        "visual": {
+          "src": "assets/family/son.webp"
+        },
+        "ex": "He is a good son.",
+        "tr": "Dia anak laki-laki yang baik."
+      },
+      {
+        "en": "Daughter",
+        "id": "Anak Perempuan",
+        "tip": "do-ter",
+        "visual": {
+          "src": "assets/family/daughter.webp"
+        },
+        "ex": "She is a happy daughter.",
+        "tr": "Dia anak perempuan yang ceria."
+      },
+      {
+        "en": "Friend",
+        "id": "Teman",
+        "tip": "frend",
+        "visual": {
+          "src": "assets/family/friend.webp"
+        },
+        "ex": "You are my best friend.",
+        "tr": "Kamu teman terbaik saya."
       }
     ]
   },
@@ -1392,6 +1953,46 @@ const categories = [
         },
         "ex": "I see the bin.",
         "tr": "Saya melihat tempat sampah itu."
+      },
+      {
+        "en": "Eraser",
+        "id": "Penghapus",
+        "tip": "i-rei-ser",
+        "visual": {
+          "src": "assets/school/eraser.webp"
+        },
+        "ex": "I use an eraser.",
+        "tr": "Saya memakai penghapus."
+      },
+      {
+        "en": "Sharpener",
+        "id": "Rautan",
+        "tip": "shar-pe-ner",
+        "visual": {
+          "src": "assets/school/sharpener.webp"
+        },
+        "ex": "I use a sharpener.",
+        "tr": "Saya memakai rautan."
+      },
+      {
+        "en": "Desk",
+        "id": "Meja Belajar",
+        "tip": "desk",
+        "visual": {
+          "src": "assets/school/desk.webp"
+        },
+        "ex": "My book is on the desk.",
+        "tr": "Buku saya ada di atas meja belajar."
+      },
+      {
+        "en": "Whiteboard",
+        "id": "Papan Tulis",
+        "tip": "wait-bord",
+        "visual": {
+          "src": "assets/school/whiteboard.webp"
+        },
+        "ex": "I look at the whiteboard.",
+        "tr": "Saya melihat papan tulis."
       }
     ]
   },
@@ -2602,6 +3203,372 @@ const categories = [
         "tr": "Saya bersemangat."
       }
     ]
+  },
+  {
+    "id": "vehicles",
+    "level": 1,
+    "title": "Vehicles",
+    "idTitle": "Kendaraan",
+    "words": [
+      {
+        "en": "Car",
+        "id": "Mobil",
+        "tip": "kar",
+        "visual": {
+          "src": "assets/vehicles/car.webp"
+        },
+        "ex": "The car is red.",
+        "tr": "Mobil itu berwarna merah."
+      },
+      {
+        "en": "Bus",
+        "id": "Bus",
+        "tip": "bas",
+        "visual": {
+          "src": "assets/vehicles/bus.webp"
+        },
+        "ex": "The bus is yellow.",
+        "tr": "Bus itu berwarna kuning."
+      },
+      {
+        "en": "Bicycle",
+        "id": "Sepeda",
+        "tip": "bai-si-kel",
+        "visual": {
+          "src": "assets/vehicles/bicycle.webp"
+        },
+        "ex": "I ride my bicycle.",
+        "tr": "Saya naik sepeda saya."
+      },
+      {
+        "en": "Motorcycle",
+        "id": "Sepeda Motor",
+        "tip": "mo-ter-sai-kel",
+        "visual": {
+          "src": "assets/vehicles/motorcycle.webp"
+        },
+        "ex": "The motorcycle is fast.",
+        "tr": "Sepeda motor itu cepat."
+      },
+      {
+        "en": "Truck",
+        "id": "Truk",
+        "tip": "trak",
+        "visual": {
+          "src": "assets/vehicles/truck.webp"
+        },
+        "ex": "The truck is big.",
+        "tr": "Truk itu besar."
+      },
+      {
+        "en": "Train",
+        "id": "Kereta Api",
+        "tip": "trein",
+        "visual": {
+          "src": "assets/vehicles/train.webp"
+        },
+        "ex": "The train goes fast.",
+        "tr": "Kereta api itu melaju cepat."
+      },
+      {
+        "en": "Airplane",
+        "id": "Pesawat Terbang",
+        "tip": "er-plein",
+        "visual": {
+          "src": "assets/vehicles/airplane.webp"
+        },
+        "ex": "The airplane flies high.",
+        "tr": "Pesawat terbang itu terbang tinggi."
+      },
+      {
+        "en": "Helicopter",
+        "id": "Helikopter",
+        "tip": "he-li-kop-ter",
+        "visual": {
+          "src": "assets/vehicles/helicopter.webp"
+        },
+        "ex": "I see a helicopter.",
+        "tr": "Saya melihat helikopter."
+      },
+      {
+        "en": "Boat",
+        "id": "Perahu",
+        "tip": "bot",
+        "visual": {
+          "src": "assets/vehicles/boat.webp"
+        },
+        "ex": "The boat floats on water.",
+        "tr": "Perahu itu mengapung di air."
+      },
+      {
+        "en": "Ship",
+        "id": "Kapal Laut",
+        "tip": "ship",
+        "visual": {
+          "src": "assets/vehicles/ship.webp"
+        },
+        "ex": "The ship sails the sea.",
+        "tr": "Kapal laut itu berlayar di laut."
+      },
+      {
+        "en": "Fire Truck",
+        "id": "Mobil Pemadam",
+        "tip": "fai-er trak",
+        "visual": {
+          "src": "assets/vehicles/fire_truck.webp"
+        },
+        "ex": "The fire truck helps us.",
+        "tr": "Mobil pemadam membantu kita."
+      },
+      {
+        "en": "Police Car",
+        "id": "Mobil Polisi",
+        "tip": "po-lis kar",
+        "visual": {
+          "src": "assets/vehicles/police_car.webp"
+        },
+        "ex": "I see a police car.",
+        "tr": "Saya melihat mobil polisi."
+      },
+      {
+        "en": "Ambulance",
+        "id": "Ambulans",
+        "tip": "em-byu-lens",
+        "visual": {
+          "src": "assets/vehicles/ambulance.webp"
+        },
+        "ex": "The ambulance is fast.",
+        "tr": "Ambulans itu cepat."
+      },
+      {
+        "en": "Rocket",
+        "id": "Roket",
+        "tip": "ro-ket",
+        "visual": {
+          "src": "assets/vehicles/rocket.webp"
+        },
+        "ex": "The rocket flies to space.",
+        "tr": "Roket itu terbang ke luar angkasa."
+      },
+      {
+        "en": "Scooter",
+        "id": "Skuter",
+        "tip": "sku-ter",
+        "visual": {
+          "src": "assets/vehicles/scooter.webp"
+        },
+        "ex": "I ride my scooter.",
+        "tr": "Saya bermain skuter saya."
+      }
+    ]
+  },
+  {
+    "id": "home",
+    "level": 3,
+    "title": "At Home",
+    "idTitle": "Benda di Rumah",
+    "words": [
+      {
+        "en": "Door",
+        "id": "Pintu",
+        "tip": "dor",
+        "visual": {
+          "src": "assets/home/door.webp"
+        },
+        "ex": "Please open the door.",
+        "tr": "Tolong buka pintu."
+      },
+      {
+        "en": "Window",
+        "id": "Jendela",
+        "tip": "win-do",
+        "visual": {
+          "src": "assets/home/window.webp"
+        },
+        "ex": "I look out the window.",
+        "tr": "Saya melihat keluar jendela."
+      },
+      {
+        "en": "Roof",
+        "id": "Atap",
+        "tip": "ruf",
+        "visual": {
+          "src": "assets/home/roof.webp"
+        },
+        "ex": "The roof is red.",
+        "tr": "Atap itu berwarna merah."
+      },
+      {
+        "en": "Stairs",
+        "id": "Tangga",
+        "tip": "sters",
+        "visual": {
+          "src": "assets/home/stairs.webp"
+        },
+        "ex": "I walk up the stairs.",
+        "tr": "Saya berjalan menaiki tangga."
+      },
+      {
+        "en": "Table",
+        "id": "Meja",
+        "tip": "tei-bel",
+        "visual": {
+          "src": "assets/home/table.webp"
+        },
+        "ex": "The plate is on the table.",
+        "tr": "Piring ada di atas meja."
+      },
+      {
+        "en": "Sofa",
+        "id": "Sofa",
+        "tip": "so-fa",
+        "visual": {
+          "src": "assets/home/sofa.webp"
+        },
+        "ex": "I sit on the sofa.",
+        "tr": "Saya duduk di atas sofa."
+      },
+      {
+        "en": "Bed",
+        "id": "Tempat Tidur",
+        "tip": "bed",
+        "visual": {
+          "src": "assets/home/bed.webp"
+        },
+        "ex": "I sleep on my bed.",
+        "tr": "Saya tidur di tempat tidur saya."
+      },
+      {
+        "en": "Wardrobe",
+        "id": "Lemari",
+        "tip": "wor-drob",
+        "visual": {
+          "src": "assets/home/wardrobe.webp"
+        },
+        "ex": "My clothes are in the wardrobe.",
+        "tr": "Pakaian saya ada di dalam lemari."
+      },
+      {
+        "en": "Lamp",
+        "id": "Lampu",
+        "tip": "lemp",
+        "visual": {
+          "src": "assets/home/lamp.webp"
+        },
+        "ex": "The lamp is bright.",
+        "tr": "Lampu itu terang."
+      },
+      {
+        "en": "Mirror",
+        "id": "Cermin",
+        "tip": "mi-rer",
+        "visual": {
+          "src": "assets/home/mirror.webp"
+        },
+        "ex": "I look in the mirror.",
+        "tr": "Saya bercermin di cermin."
+      },
+      {
+        "en": "Pillow",
+        "id": "Bantal",
+        "tip": "pi-lo",
+        "visual": {
+          "src": "assets/home/pillow.webp"
+        },
+        "ex": "My pillow is soft.",
+        "tr": "Bantal saya empuk."
+      },
+      {
+        "en": "Blanket",
+        "id": "Selimut",
+        "tip": "bleng-ket",
+        "visual": {
+          "src": "assets/home/blanket.webp"
+        },
+        "ex": "The blanket is warm.",
+        "tr": "Selimut itu hangat."
+      },
+      {
+        "en": "Fan",
+        "id": "Kipas Angin",
+        "tip": "fen",
+        "visual": {
+          "src": "assets/home/fan.webp"
+        },
+        "ex": "The fan keeps us cool.",
+        "tr": "Kipas angin membuat kita sejuk."
+      },
+      {
+        "en": "Television",
+        "id": "Televisi",
+        "tip": "te-le-vi-zhen",
+        "visual": {
+          "src": "assets/home/television.webp"
+        },
+        "ex": "We watch television together.",
+        "tr": "Kami menonton televisi bersama."
+      },
+      {
+        "en": "Key",
+        "id": "Kunci",
+        "tip": "ki",
+        "visual": {
+          "src": "assets/home/key.webp"
+        },
+        "ex": "This is my house key.",
+        "tr": "Ini kunci rumah saya."
+      },
+      {
+        "en": "Spoon",
+        "id": "Sendok",
+        "tip": "spun",
+        "visual": {
+          "src": "assets/home/spoon.webp"
+        },
+        "ex": "I eat with a spoon.",
+        "tr": "Saya makan dengan sendok."
+      },
+      {
+        "en": "Plate",
+        "id": "Piring",
+        "tip": "pleit",
+        "visual": {
+          "src": "assets/home/plate.webp"
+        },
+        "ex": "This is a clean plate.",
+        "tr": "Ini piring yang bersih."
+      },
+      {
+        "en": "Glass",
+        "id": "Gelas",
+        "tip": "glas",
+        "visual": {
+          "src": "assets/home/glass.webp"
+        },
+        "ex": "I drink from a glass.",
+        "tr": "Saya minum dari gelas."
+      },
+      {
+        "en": "Towel",
+        "id": "Handuk",
+        "tip": "tau-el",
+        "visual": {
+          "src": "assets/home/towel.webp"
+        },
+        "ex": "I dry my hands with a towel.",
+        "tr": "Saya mengeringkan tangan dengan handuk."
+      },
+      {
+        "en": "Toothbrush",
+        "id": "Sikat Gigi",
+        "tip": "tuth-brash",
+        "visual": {
+          "src": "assets/home/toothbrush.webp"
+        },
+        "ex": "I brush my teeth with a toothbrush.",
+        "tr": "Saya menyikat gigi dengan sikat gigi."
+      }
+    ]
   }
 ]
 </script>
@@ -2715,7 +3682,7 @@ const pictures=Object.create(null)
 <script>
 async function bootGame(){
  const phase=$('phase'),meter=$('meter'),detail=$('detail')
- const asset='funenglishassets/gambar-006.js', cacheName='funenglish-kids-006:'+location.pathname
+ const asset='funenglishassets/gambar-009.js', cacheName='funenglish-kids-009:'+location.pathname
  const file=location.protocol==='file:'
  const base=new URL('FunEnglish.html',location.href).href
  let cache,stored=false
@@ -2729,7 +3696,7 @@ async function bootGame(){
    if(!reg.active)return false
    if(!await cache.match(base)){
     const response=await fetch(base,{cache:'no-cache'})
-    if(!response.ok||!(await response.clone().text()).includes('funenglishassets/gambar-006.js'))return false
+    if(!response.ok||!(await response.clone().text()).includes('funenglishassets/gambar-009.js'))return false
     await cache.put(base,response)
    }
    return true
@@ -2771,7 +3738,7 @@ async function bootGame(){
      if(done)break
      source+=decoder.decode(value,{stream:true})
      const bytes=source.length
-     update(Math.min(80,80*bytes/(total||7100000)),(bytes/1e6).toFixed(1)+' MB')
+     update(Math.min(80,80*bytes/(total||8182269)),(bytes/1e6).toFixed(1)+' MB')
     }
     source+=decoder.decode()
    }else source=await response.text()
@@ -2810,7 +3777,7 @@ async function bootGame(){
  }catch{
   if(cache)await cache.delete(asset).catch(()=>{})
   phase.textContent='Gambar belum lengkap'
-  detail.textContent=file?'Ekstrak seluruh ZIP dan pastikan funenglishassets/gambar-006.js tersedia di samping FunEnglish.html.':'Periksa koneksi internet dan coba lagi.'
+  detail.textContent=file?'Ekstrak seluruh ZIP dan pastikan funenglishassets/gambar-009.js tersedia di samping FunEnglish.html.':'Periksa koneksi internet dan coba lagi.'
   $('retry').hidden=false
  }
 }
@@ -2894,7 +3861,7 @@ function home(){
  save()
  const r=state['resume'+state.grade]
  view(`<div class="hero"><div><button class="badge" onclick="settings()">${grades[state.grade]} · Ubah tingkat ⚙</button>
- <h1>Ayo Main &amp; Belajar<br><em>Bahasa Inggris!</em></h1>
+ <h1>Ayo Main &amp; Belajar,<br><em>Rafa &amp; Hanan!</em></h1>
  ${r?btn('Lanjut · '+categories[r.c].title+' '+(r.p+1),'resumeGame()','primary'):'<p>Pilih kategori dan kumpulkan bintang!</p>'}</div>
  <div class="cover">${[1,2,3].map(i=>`<img src="${pictures['assets/covers/'+i+'.webp']}" alt="">`).join('')}<div class="dots">${[0,1,2].map(i=>`<button aria-label="Sampul ${i+1}" onclick="slide(${i})"><b></b></button>`).join('')}</div></div></div>
  <div class="tabs">${['🌱 Pemula','🌿 Dasar','🌳 Sehari-hari'].map((t,i)=>btn(t,'state.level='+(i+1)+';home()',state.level===i+1?'active':'')).join('')}</div>
@@ -2905,7 +3872,7 @@ function home(){
 function gallery(index=0){
  const c=categories[index]
  const list=categories.map((item,i)=>`<option value="${i}" ${index===i?'selected':''}>${item.title} · ${item.words.length}</option>`).join('')
- view(bar('home()','240 kosakata')+panel(`<h2>Galeri kosakata</h2>
+ view(bar('home()',categories.reduce((a,x)=>a+x.words.length,0)+' kosakata')+panel(`<h2>Galeri kosakata</h2>
  <select aria-label="Kategori galeri" onchange="gallery(Number(this.value))">${list}</select>
  <p>Ketuk gambar untuk mendengar kata.</p><div class="grid sample">
  ${c.words.map((w,i)=>btn(art(w,85)+'<br>'+w.en+'<br><small>'+w.id+'</small>','speakText(categories['+index+'].words['+i+'].en)')).join('')}</div>`))
