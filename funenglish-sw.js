@@ -1,5 +1,5 @@
 const page=new URL('FunEnglish.html',self.location.href)
-const bucket='funenglish-kids-009:'+page.pathname
+const bucket='funenglish-kids-v1.2.1:'+page.pathname
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{
@@ -13,7 +13,7 @@ self.addEventListener('fetch',event=>{
    const response=await fetch(request,{cache:'no-cache',signal:ctrl.signal})
    clearTimeout(timeout)
    if(!response.ok)return cached||response
-   if((await response.clone().text()).includes('funenglishassets/gambar-009.js'))await cache.put(page.href,response.clone()).catch(()=>{})
+   if((await response.clone().text()).includes('funenglishassets/gambar-v1.2.1.js'))await cache.put(page.href,response.clone()).catch(()=>{})
    return response
   }catch{return cached||Response.error()}
  })())
